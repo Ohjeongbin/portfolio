@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오정빈, UE5 전투 클라이언트 포트폴리오</title>
-<meta name="description" content="UE5, C++, GAS 기반 데디케이티드 서버 멀티플레이 전투 시스템 기술 포트폴리오">
+<title>오정빈, Unreal Engine 전투 클라이언트 포트폴리오</title>
+<meta name="description" content="Unreal Engine, C++, GAS 기반 데디케이티드 서버 멀티플레이 전투 시스템 기술 포트폴리오">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -167,7 +167,7 @@ a { color: var(--navy); }
 <div class="wrap">
 <nav>
   <div class="me">오정빈</div>
-  <div class="role">UE5 클라이언트 프로그래머<br>전투(Combat) 시스템</div>
+  <div class="role">Unreal Engine 클라이언트 프로그래머<br>전투(Combat) 시스템</div>
   <a href="#s0">요약</a>
 <a href="#s1">경력</a>
 <a href="#s2">학력·교육·수상</a>
@@ -188,22 +188,25 @@ a { color: var(--navy); }
 <header><h1>오정빈</h1><div class="role">Unreal Engine 클라이언트 프로그래머</div><div class="chips"><span class="hl">전투 시스템</span><span>C++</span><span>Gameplay Ability System</span><span>Dedicated Server</span></div></header>
 <section id="s0">
 <h2>요약</h2>
-<p class="lead">UE5, C++, GAS 기반 데디케이티드 서버 멀티플레이 액션 게임에서 <b>전투 도메인(시스템 설계, 수치 공식, 구현)을 단독으로 담당</b>해 온 클라이언트 프로그래머입니다.</p>
+<p class="lead">Unreal Engine, C++, Gameplay Ability System(GAS) 기반 데디케이티드 서버 멀티플레이 액션 게임에서 4년 6개월간 <b>전투 도메인 전체(시스템 설계, 수치 공식, 구현, 연출)를 단독으로 담당</b>해 온 클라이언트 프로그래머입니다.</p>
 <ul>
+  <li><b>전투 시스템 설계와 구현.</b> 공격 판정, 데미지, 스킬, 콤보, 상태 효과, 보스 패턴을 GAS 위에 설계하고 구현했습니다. 수치는 테이블에, 콤보와 패턴은 에셋 조합에 두어 기획이 코드 수정 없이 조정하고 제작합니다.</li>
   <li><b>전투 상태 동기화와 지연 보정.</b> 판정은 서버 권위로 두고, 히트스톱·회피·넉백을 소유 클라이언트에서 예측한 뒤 서버와 같은 입력값으로 재현해 위치 보정(스냅) 없이 맞추는 구조를 설계했습니다.</li>
-  <li><b>네트워크 비용을 고려한 설계.</b> 보스 패턴 장판을 단계 수와 무관하게 패턴당 RPC 1개로 동기화하고, 복제 태그·RPC를 로컬 판단으로 대체해 전송량을 줄였습니다.</li>
-  <li><b>엔진 내부 동작에서 원인 찾기.</b> CharacterMovementComponent, GAS 직렬화, 몽타주 복제의 내부 동작을 추적해 원인을 찾고 고친 사례를 다수 보유하고 있습니다.</li>
+  <li><b>전투 연출.</b> 애니메이션·이펙트·카메라를 조합한 전투 연출을 직접 구현했습니다. 연출은 각 클라이언트가 만들고 데디케이티드 서버에서는 생략합니다.</li>
+  <li><b>기획·아트·서버 협업.</b> 기획과는 스탯과 계산식을, 아트와는 이펙트·애니메이션 규약을, 서버와는 전투 데이터의 입력과 저장 시점을 맞췄습니다.</li>
+  <li><b>네트워크·서버 비용과 서버 검증.</b> 보스 패턴 장판을 단계 수와 무관하게 패턴당 RPC 1개로 동기화하고, 복제 태그·RPC를 로컬 판단으로 대체해 전송량을 줄였습니다. 클라이언트가 보낸 판정 설정, 히트스톱 시간, 회피 방향은 상한과 허용 범위로 검증한 뒤 실행합니다.</li>
+  <li><b>엔진 내부 동작에서 원인 찾기.</b> CharacterMovementComponent, GAS 직렬화, 몽타주 복제의 내부 동작을 추적해 원인을 찾고 고친 사례가 17건 있습니다(엔진 11건, GAS 6건).</li>
 </ul>
 </section>
 <section id="s1">
 <h2>경력</h2>
 <div class="tw"><table class="kv">
   <tr><td>회사</td><td><b>다이버스</b>, 클라이언트 프로그래머 <span class="dim">2022.05 ~ 재직 중 (4년 6개월)</span></td></tr>
-  <tr><td>프로젝트</td><td><b>Kingdom Under Fire: The Rise</b> <span class="dim">UE5 멀티플레이 액션 게임, 데디케이티드 서버, PC</span></td></tr>
+  <tr><td>프로젝트</td><td><b>Kingdom Under Fire: The Rise</b> <span class="dim">Unreal Engine 멀티플레이 액션 게임, 데디케이티드 서버, PC</span></td></tr>
   <tr><td>조직</td><td>프로젝트 15인 중 클라이언트 4인</td></tr>
-  <tr><td>담당</td><td>전투 도메인 단독 담당: 근접·원거리 판정, 데미지·방어·비용·쿨타임, 피격·다운·사망, 회피·방어, 타겟락, 보스 패턴과 예고 장판, 전투 연출</td></tr>
-  <tr><td>기반</td><td>Epic Games의 Lyra Starter Game 기반(어빌리티 활성화 정책, 카메라 모드 등 기본 구조). 본 문서의 항목은 그 위에서 직접 설계·구현한 내용입니다.</td></tr>
-  <tr><td>기술</td><td>Unreal Engine 5, C++, Gameplay Ability System, Lyra, Dedicated Server</td></tr>
+  <tr><td>담당</td><td>전투 도메인 단독 담당: 근접·원거리 판정, 데미지·방어·비용·쿨타임, 스탯, 피격·다운·사망, 회피·방어, 타겟락, 보스 패턴과 예고 장판, 상호작용, 전투 연출</td></tr>
+  <tr><td>기반</td><td>Epic Games의 Lyra Starter Game(어빌리티 활성화 정책, 카메라 모드 등 기본 구조). 이 문서의 항목은 그 위에서 직접 설계하고 구현한 내용입니다.</td></tr>
+  <tr><td>기술</td><td>Unreal Engine 5, C++, Gameplay Ability System, Dedicated Server</td></tr>
 </table></div>
 </section>
 <section id="s2">
@@ -220,13 +223,13 @@ a { color: var(--navy); }
 </section>
 <section id="s3">
 <h2>프로젝트 경험</h2>
-<p class="proj"><b>Kingdom Under Fire: The Rise</b> <span class="dim">UE5 멀티플레이 액션 게임, 데디케이티드 서버, PC</span></p>
+<p class="proj"><b>Kingdom Under Fire: The Rise</b> <span class="dim">Unreal Engine 멀티플레이 액션 게임, 데디케이티드 서버, PC</span></p>
 <h3>공개된 결과물 (2024 트레일러 빌드)</h3>
 <div class="hist">
   <div class="hl">
     <div class="yr">2024.01</div>
     <div class="ht"><b>1차 게임플레이 트레일러 공개</b> <span class="dim">KUF The Rise 1st Game Play Trailer, Creta 공식 발표, 2분 45초</span></div>
-    <div class="hd">트레일러에 수록된 <b>전투의 기획과 로직 구현을 담당</b>했습니다. 시네마틱, 아트, 사운드는 담당 범위가 아닙니다.</div>
+    <div class="hd">트레일러에 수록된 <b>전투의 연출과 로직 구현을 담당</b>했습니다.</div>
     <div class="tw"><table class="seg">
       <tr><th style="width:86px">구간</th><th>전투 내용</th></tr>
       <tr><td>0:36 ~ 0:52</td><td>사막 협곡 근접 전투, 대형 몬스터 교전</td></tr>
@@ -369,7 +372,9 @@ a { color: var(--navy); }
 <ul>
   <li><b>타격감</b> : 스킬 테이블 값 기반 히트스톱(배율·상한·스윙당 1회), 방향별 피격 리액션, 약점 판정, 표면 타입별 임팩트 이펙트.</li>
   <li><b>투사체 박힘</b> : 캐릭터는 맞은 표면에서 본 방향으로 파고드는 깊이를 몬스터·플레이어별로 조절하고, 환경은 진행 방향으로 박아 넣음. 임팩트 연출은 서버가 위치·노멀·표면 타입만 보내고 각 머신이 생성하며 데디케이티드 서버는 생략.</li>
-  <li><b>카메라</b> : 락온 카메라, 활 조준 2단계 줌(차지 완료 시점에 맞춘 블렌드), 조준 진입 시 락온 자동 해제.</li>
+  <li><b>카메라</b> : 락온 카메라, 활 조준 2단계 줌(차지 완료 시점에 맞춘 블렌드), 조준 진입 시 락온 자동 해제. 피격 시 카메라 셰이크.</li>
+  <li><b>사망 연출</b> : 결정타 방향을 반영한 래그돌 전환과 디졸브. 디졸브 같은 순수 연출은 데디케이티드 서버에서 생략.</li>
+  <li><b>연출 시점</b> : 이펙트·사운드·카메라 연출의 시점은 몽타주 노티파이가 정하고, 각 클라이언트가 자기 화면에서 생성. 전투 연출은 개발 중인 빌드와 트레일러 빌드 모두 직접 구현.</li>
 </ul>
 </div>
 </section>
@@ -472,7 +477,8 @@ StartEvade();
 <div class="tw"><table>
   <tr><th style="width:92px">영역</th><th>구현 내용</th></tr>
   <tr><td><b>비용 · 쿨타임</b></td><td>스킬별 비용과 쿨타임을 스킬 테이블에서 읽어 공용 GE 하나에 SetByCaller 지속 시간과 고유 태그로 적용 → 스킬마다 GE 에셋을 만들지 않고, 예측 클라이언트도 같은 테이블 값으로 같은 쿨타임을 적용. 공격이 나가기 전에 피격·경직으로 끊기면 쿨타임을 서버 권위로 환불.</td></tr>
-  <tr><td><b>AttributeSet</b></td><td>도메인별로 Set을 분리(Health, Combat, Status, Damage, Aggro, Movement, Monster, Shield)하고 유형별로 필요한 Set만 등록 — 플레이어 6개, 몬스터 3개. 몬스터는 플레이어 전용 스탯을 복제 대상에 두지 않음.</td></tr>
+  <tr><td><b>상태 효과</b></td><td>다운, 가드 브레이크, 경직, 에어본 같은 상태를 "SetByCaller 지속 시간 + 동적 태그" GE로 표현. 서버가 만료를 관리하고 태그만 클라이언트로 복제하며, 리액션이 비정상 종료돼도 상한 시간 뒤 자동 해제.</td></tr>
+  <tr><td><b>AttributeSet</b></td><td>도메인별로 Set을 8개로 분리하고 유형별로 필요한 Set만 등록 — 플레이어 6개, 몬스터 3개. 몬스터는 플레이어 전용 스탯을 복제 대상에 두지 않음.</td></tr>
   <tr><td><b>애니메이션 선택</b></td><td>피격 리액션(방향·다운 여부), 방향별 회피, 무기별 애니메이션 선택 규칙을 Provider로 분리해 설계·구현 → 어빌리티 코드 수정 없이 선택 규칙 교체.</td></tr>
   <tr><td><b>사망</b></td><td>결정타 방향을 활성화 시점에 캡처해 래그돌 임펄스에 반영. 다운 중 사망은 사망 몽타주를 생략하고 바로 래그돌 전환. 래그돌 전환은 아바타 액터의 Multicast로 전 클라이언트에 전달.</td></tr>
   <tr><td><b>타겟락</b></td><td>Targeting System으로 타깃을 비동기 수집. 판정용 효과는 서버 전용, 레티클 UI와 카메라는 로컬 전용으로 분리해 서버 응답을 기다리지 않고 즉시 반영. 거리 이탈·타깃 사망 시 자동 해제와 타깃 전환.</td></tr>
@@ -563,6 +569,16 @@ StartEvade();
   <tr><td><b>초기화 순서가 클라이언트와 다름</b></td><td>첫 복제가 BeginPlay보다 먼저 도착하거나 BeginPlay 시점에 컨트롤러가 없는 경우에 대비해, 초기화 시점과 빙의 변경 시점에 복제 값을 다시 적용.</td></tr>
   <tr><td><b>서버 화면을 볼 수 없어 디버깅이 어려움</b></td><td>서버 월드의 디버그 드로잉은 클라이언트에 보이지 않으므로, 디버그 모드에서만 Multicast로 예상 경로를 보내 각 머신이 예상 경로와 실제 경로를 함께 그려 비교.</td></tr>
 </table></div>
+<h3>서버 검증 — 클라이언트가 보낸 값을 그대로 쓰지 않는다</h3>
+<div class="tw"><table>
+  <tr><th style="width:30%">클라이언트가 보내는 값</th><th>서버의 처리</th><th style="width:64px">장</th></tr>
+  <tr><td><b>판정 시작 설정</b></td><td>크기·길이 상한과 허용 타입으로 검사한 뒤 판정 구간을 엶</td><td>1</td></tr>
+  <tr><td><b>히트스톱 지속 시간</b></td><td>상한으로 제한하고, 이동 리플레이 중에는 다시 적용하지 않음</td><td>3-1</td></tr>
+  <tr><td><b>회피 방향과 몽타주 인덱스</b></td><td>수평 단위 벡터로 정규화하고 인덱스 범위를 검사</td><td>5-1</td></tr>
+  <tr><td><b>활 차지 완료</b></td><td>서버 타이머로 판단하되, RPC 지연과 서버 틱만큼만 허용 오차를 둠</td><td>5-1</td></tr>
+  <tr><td><b>비용 · 쿨타임</b></td><td>클라이언트 예측과 무관하게 서버가 적용하고 환불</td><td>5-3</td></tr>
+  <tr><td><b>상자 상호작용</b></td><td>점유자, 정면 각도, 중복 실행을 서버에서 검사</td><td>7</td></tr>
+</table></div>
 <div class="block">
 <h3>전리품 상자 상호작용 — Contextual Animation의 서버 권위 동기화</h3>
 <ul>
@@ -575,11 +591,11 @@ StartEvade();
 </section>
 <section id="s12">
 <h2><span class="no">8</span>엔진 레벨 문제 해결</h2>
-<div class="glance"><div class="g1"><b>문제</b>증상만으로는 원인을 알 수 없는 문제들</div><div class="g2"><b>방법</b>엔진 소스의 실제 동작을 추적해 원인을 확인</div><div class="g3"><b>결과</b>10건 해결, 원인을 코드 주석으로 남김</div></div>
-<p class="note">엔진 내부 동작에서 원인을 찾아 해결한 사례입니다.</p>
+<div class="glance"><div class="g1"><b>문제</b>증상만으로는 원인을 알 수 없는 문제들</div><div class="g2"><b>방법</b>엔진 소스의 실제 동작을 추적해 원인을 확인</div><div class="g3"><b>결과</b>11건 해결, 원인을 코드 주석으로 남김</div></div>
+<p class="note">엔진 내부 동작에서 원인을 찾아 해결한 사례 11건입니다. GAS 내부 동작에서 비롯된 6건은 6장의 표에 따로 정리했습니다.</p>
 <div class="tw"><table>
   <tr><th style="width:23%">증상</th><th style="width:42%">원인 (엔진 동작)</th><th>해결</th></tr>
-  <tr><td>넉백이 적용되지 않음</td><td>몽타주 루트모션이 있으면 CharacterMovement가 <code>ApplyRootMotionToVelocity</code>에서 수평 속도를 루트모션 속도로 덮어써 Launch 속도가 무시됨</td><td>수평 이동은 루트모션 배율로, 수직만 Launch로 분리. 다운 중에는 Override Root Motion Source 사용</td></tr>
+  <tr><td>넉백이 적용되지 않음</td><td>몽타주 루트모션이 있으면 CharacterMovement가 <code>ApplyRootMotionToVelocity</code>에서 수평 속도를 루트모션 속도로 덮어써 Launch 속도가 무시됨. 공중에서는 수평은 루트모션, 수직은 현재 속도(중력 포함)를 사용</td><td>수평 이동은 루트모션 배율로, 수직만 Launch로 분리해 띄우는 피격이 포물선으로 이동. 다운 중에는 Override Root Motion Source 사용</td></tr>
   <tr><td>다운 상태에서 밀림이 진행되지 않음</td><td><code>MOVE_None</code>이면 <code>PerformMovement</code>가 조기 반환해 Root Motion Source도 진행되지 않음</td><td>적용 전 이동 모드 복구 (사망 처리로 잠근 경우는 제외)</td></tr>
   <tr><td>다운 되감기 시 다른 클라이언트에서 포즈가 튐</td><td>몽타주 복제(<code>RepAnimMontageInfo</code>)의 위치 보정은 블렌드 없이 즉시 이동</td><td>Multicast로 같은 위치와 관성 블렌드를 먼저 적용해 엔진 보정이 다시 튀지 않게 함</td></tr>
   <tr><td>범위 공격이 한 명만 맞음</td><td>채널 스윕은 첫 Block 히트에서 멈추고 Block을 하나만 반환 — 같은 팀 몬스터가 먼저 잡히면 팀 필터에 걸려 아무도 맞지 않음</td><td>Overlap 쿼리로 전환하고 결과를 HitResult로 복원</td></tr>
@@ -588,7 +604,8 @@ StartEvade();
   <tr><td>다른 플레이어의 구르기가 계단식으로 끊김</td><td>시뮬레이티드 프록시의 Linear 스무딩은 속도 변화가 완만하다는 가정이라 급가속 루트모션에서 끊김</td><td>NetworkSmoothingMode를 Exponential로 전환</td></tr>
   <tr><td>조준·해제 동작이 본인 화면에서만 보임</td><td><code>PlayAnimMontage</code>는 로컬 전용이라 복제되지 않음</td><td>ASC를 경유해 재생해 몽타주 복제 경로를 사용</td></tr>
   <tr><td>다른 클라이언트에서 이동 애니메이션이 잘못 선택됨</td><td>첫 복제(OnRep)가 BeginPlay보다 먼저 도착해 참조 컴포넌트가 비어 있음</td><td>초기화 시점에 복제 값을 다시 적용</td></tr>
-  <tr><td>비용 부족 알림이 엉뚱한 상황에 표시됨</td><td>엔진이 비용 검사를 태그·입력 조건보다 먼저 수행해 실패 사유가 비용으로 남음</td><td>다른 차단 사유가 있으면 실제 사유로 교체</td></tr>
+  <tr><td>비용 부족 알림이 엉뚱한 상황에 표시됨</td><td>엔진이 비용 검사를 태그·입력 조건보다 먼저 수행해 실패 사유가 비용으로 남음. 비용 실패 태그도 하나뿐이라 어떤 자원이 부족한지 알 수 없음</td><td>다른 차단 사유가 있으면 실제 사유로 교체하고, 비용 실패일 때만 부족한 자원의 태그를 덧붙임</td></tr>
+  <tr><td>상자 상호작용 뒤 서버가 위치 보정도, 클라이언트 위치 채택도 하지 않음</td><td>Contextual Animation 씬이 시작할 때 엔진이 이동 보정 무시 값을 먼저 바꿔 두므로, 시작 시점에 저장한 값은 원래 값이 아님</td><td>저장해 둔 값이 아니라 이동 컴포넌트의 클래스 기본값으로 복원</td></tr>
 </table></div>
 </section>
 <section id="s13">
@@ -622,15 +639,29 @@ StartEvade();
   <li><b>디버그 도구</b> : 콘솔 변수로 켜는 디버그 드로잉(판정 궤적, 다운 밀림의 예상 경로와 실제 경로), 데미지 로그 디버거, 서버·클라이언트를 구분한 로그. 배포 빌드에서는 컴파일에서 제외.</li>
   <li><b>에디터 전용 모듈 분리</b> : 검증과 자동화 코드는 에디터 모듈에 두어 런타임 빌드에 포함되지 않게 함.</li>
 </ul>
-<h3>기획 · 아트 협업</h3>
+<h3>기획 · 아트 · 서버 협업</h3>
 
 <div>
 <ul>
   <li><b>기획 — 전투 스탯과 계산식 공동 설계</b> : 기획과 스탯 구조와 계산식을 협의해 정의하고 GAS로 구현.
     <ul>
-      <li><b>스탯 구조</b> : 기본 스탯 5종(힘·민첩·체력·지능·정신)을 캐릭터 테이블의 레벨별 기본값과 장비 보정의 합으로 구성하고, 파생 수치(최대 FP·스태미나와 재생량, 공격력, 크리티컬 피해, 방어력, 공격 속도)를 직업별 계수 테이블로 계산.</li>
+      <li><b>스탯 구조</b> : 기본 스탯 5종을 캐릭터 테이블의 레벨별 기본값과 장비 보정의 합으로 구성하고, 파생 수치(최대 FP·스태미나와 재생량, 공격력, 크리티컬 피해, 방어력, 공격 속도)를 직업별 계수 테이블로 계산.</li>
       <li><b>피해 계산식</b> : 스킬 타수별 공격력 계수 → 크리티컬 → 피해 증폭 → 난수 편차 → 방어력 차감 → 거리·물리 재질 감쇠 순으로 적용하고 최소 피해를 보장. 계산은 서버에서만 수행.</li>
       <li><b>조정 방식</b> : 스탯별 계수, 스킬별 타수 계수·비용·쿨타임·히트스톱 시간·밀림 거리를 모두 테이블로 노출해 기획이 코드 수정 없이 밸런스를 조정. 스탯·레벨·장비가 바뀌면 파생 수치를 다시 계산해 복제.</li>
+    </ul>
+  </li>
+  <li><b>아트 — 규약을 정해 에셋만으로 연출 제작</b> : 애니메이션·이펙트·사운드 에셋은 아트 파트가 만들고, 이를 전투 장면으로 조합하는 연출은 직접 구현.
+    <ul>
+      <li><b>이펙트</b> : 예고 장판과 범위 이펙트가 받는 머티리얼·나이아가라 파라미터 규약을 정해 문서화하고, 규약을 따르는 기본 에셋을 콘솔 명령으로 생성해 제공. 아트는 규약에 맞춘 에셋만 만들면 코드 수정 없이 적용.</li>
+      <li><b>애니메이션</b> : 판정 구간, 이펙트·사운드 시점, 콤보 윈도우를 몽타주 노티파이로 지정하고, 피격·회피 애니메이션은 선택 규칙 설정만으로 연결.</li>
+      <li><b>검증</b> : 장판과 판정 반경 불일치 같은 설정 실수는 에셋 저장 시 경고로 알려, 제작 단계에서 바로 확인.</li>
+    </ul>
+  </li>
+  <li><b>서버 — 전투 수치의 입력과 결과 저장 시점 합의</b> : 서버 파트와 전투가 주고받는 데이터와 시점을 맞춤.
+    <ul>
+      <li><b>스탯·장비 데이터</b> : 서버에서 받은 캐릭터 스탯과 장비 데이터를 전투 수치에 반영하는 방식을 맞추고, 값이 바뀌면 파생 수치를 다시 계산해 복제.</li>
+      <li><b>결과 저장·통보</b> : 전리품, 포션 개수, 사망 결과를 서버에 저장하고 통보하는 시점을 맞춤.</li>
+      <li><b>서버 환경 문제 해결</b> : 데디케이티드 서버 빌드와 배포 환경에서 나타나는 전투 문제를 함께 재현하고 수정.</li>
     </ul>
   </li>
 </ul>
@@ -639,11 +670,11 @@ StartEvade();
 </section>
 <section id="s14">
 <h2><span class="no">10</span>네트워크 · 서버 비용 절감</h2>
-<div class="glance"><div class="g1"><b>문제</b>기능이 늘수록 전송량과 틱 비용이 함께 늘어난다</div><div class="g2"><b>방법</b>RPC·복제·틱을 필요한 머신과 시점에만 둔다</div><div class="g3"><b>결과</b>전송량 7개, 서버 5개, 클라이언트 5개 항목 절감</div></div>
+<div class="glance"><div class="g1"><b>문제</b>기능이 늘수록 전송량과 틱 비용이 함께 늘어난다</div><div class="g2"><b>방법</b>RPC·복제·틱을 필요한 머신과 시점에만 둔다</div><div class="g3"><b>결과</b>RPC·복제·틱이 기능 수에 비례해 늘지 않는 구조</div></div>
 <p class="note">전투 기능을 만들면서 전송량과 서버·클라이언트 비용을 줄인 항목을 모았습니다. 각 항목의 설계 배경은 해당 장에 있습니다.</p>
 <h3>10-1. 네트워크 전송량</h3>
 <div class="tw"><table>
-  <tr><th style="width:150px">항목</th><th style="width:34%">원래 방식의 비용</th><th>조치</th></tr>
+  <tr><th style="width:150px">항목</th><th style="width:34%">조치 전 또는 대안 방식의 비용</th><th>조치</th></tr>
   <tr><td><b>여러 단계 보스 패턴</b></td><td>단계마다 장판·이펙트 큐를 보내 RPC가 단계 수에 비례</td><td>서버는 패턴 입력값(시작점, 방향, 장판 ID)만 Reliable Multicast 1회로 보내고, 클라이언트가 서버 판정과 같은 함수로 전 단계를 계산. 단계 수와 무관하게 패턴당 1회 (5-2장)</td></tr>
   <tr><td><b>이동 애니메이션 상태</b></td><td>걸을 때마다 Idle/Start/Stop 등의 복제 루즈 태그가 전 클라이언트로 전송</td><td>각 머신이 직접 붙이는 로컬 태그로 전환. 출발·정지 판정은 소유 클라이언트의 Unreliable RPC를 없애고, 서버가 이동 데이터의 가속으로 직접 판정해 복제</td></tr>
   <tr><td><b>히트스톱</b></td><td>전용 RPC를 두면 타격마다 RPC가 추가되고 이동과 순서가 어긋남</td><td>이미 매 프레임 가는 이동 RPC의 이동 데이터에 플래그와 지속 시간을 실어 추가 RPC 없이 전달 (3-1장)</td></tr>
@@ -654,7 +685,7 @@ StartEvade();
 </table></div>
 <h3>10-2. 서버 비용 (데디케이티드 서버)</h3>
 <div class="tw"><table>
-  <tr><th style="width:150px">항목</th><th style="width:34%">원래 방식의 비용</th><th>조치</th></tr>
+  <tr><th style="width:150px">항목</th><th style="width:34%">조치 전 또는 대안 방식의 비용</th><th>조치</th></tr>
   <tr><td><b>연출 생성</b></td><td>화면이 없는 서버에서도 데칼, 나이아가라, 임팩트, 디졸브를 생성</td><td>순수 연출은 넷 모드로 분기해 데디케이티드 서버에서 만들지 않음</td></tr>
   <tr><td><b>본 갱신</b></td><td>무기 소켓 판정을 위해 모든 캐릭터의 포즈를 서버에서 항상 갱신</td><td>무기 소켓 기반 판정을 하는 캐릭터만 전환하고, 기존 설정을 보관해 복구할 수 있게 함 (7장)</td></tr>
   <tr><td><b>이동 상태 컴포넌트 틱</b></td><td>모든 캐릭터·몬스터에서 매 프레임 틱</td><td>틱이 하는 일(시점 회전, 가속 판정)은 서버와 조종 중인 캐릭터에서만 필요하므로, 다른 클라이언트 화면의 캐릭터·몬스터(시뮬레이티드 프록시)는 틱을 끔. 빙의가 바뀌면 다시 판단</td></tr>
@@ -663,7 +694,7 @@ StartEvade();
 </table></div>
 <h3>10-3. 클라이언트 비용</h3>
 <div class="tw"><table>
-  <tr><th style="width:150px">항목</th><th style="width:34%">원래 방식의 비용</th><th>조치</th></tr>
+  <tr><th style="width:150px">항목</th><th style="width:34%">조치 전 또는 대안 방식의 비용</th><th>조치</th></tr>
   <tr><td><b>예고 장판</b></td><td>큐마다 액터를 스폰하고 진행도를 틱으로 갱신. 메테오처럼 여러 발이 같은 프레임에 오면 액터 수만큼 비용 발생</td><td>Static 큐 노티파이로 액터 없이 데칼 컴포넌트만 생성. 차오르는 진행도는 머티리얼이 월드 시간으로 계산해 장판 수가 늘어도 게임 스레드 비용이 늘지 않음</td></tr>
   <tr><td><b>루트모션 분석</b></td><td>피격 때마다 몽타주 섹션의 루트모션 거리와 누운 지점을 다시 계산</td><td>몽타주·섹션별로 처음 한 번만 계산하고 캐시. 이후 비용은 맵 조회뿐</td></tr>
   <tr><td><b>락온 레티클</b></td><td>대상을 따라가도록 매 프레임 위치 갱신</td><td>대상에 부착해 틱 없이 따라가게 하고, 태그가 사라지면 자동 제거</td></tr>
