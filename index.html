@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오정빈, UE5 전투 클라이언트 포트폴리오</title>
+<meta name="description" content="UE5, C++, GAS 기반 데디케이티드 서버 멀티플레이 전투 시스템 기술 포트폴리오">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#0E6B6B; --deep:#123F3F; --ink:#1D2321; --mute:#5F6B67; --line:#D8DEDB; --bg:#F1F4F3; --card:#ffffff; --amber:#B97A0C; --tint:#E3EFEE; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; letter-spacing: -0.005em; font-size: 15.5px; line-height: 1.7; word-break: keep-all; overflow-wrap: break-word; }
+.wrap { display: grid; grid-template-columns: 232px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; gap: 28px; padding: 0 20px 80px; }
+nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 28px 0 20px; font-size: 13.5px; }
+nav .me { font-weight: 700; font-size: 17px; color: #1D2321; margin-bottom: 2px; }
+nav .role { color: var(--mute); font-size: 12.5px; margin-bottom: 14px; line-height: 1.45; }
+nav a { display: block; color: #4A5552; text-decoration: none; padding: 5px 10px; border-left: 2px solid var(--line); line-height: 1.4; }
+nav a:hover { color: var(--navy); border-left-color: var(--navy); background: var(--tint); }
+main { padding-top: 28px; min-width: 0; }
+header { background: var(--deep); color: #fff; border-radius: 10px; padding: 26px 30px; margin-bottom: 18px; }
+header h1 { margin: 0; font-size: 34px; letter-spacing: -0.01em; font-weight: 800; }
+header .role { color: #B9D6D2; font-size: 16px; margin-top: 4px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px 20px; margin-bottom: 18px; }
+h2 { letter-spacing: -0.015em; font-size: 22px; color: #1D2321; margin: 0 0 12px; padding-left: 11px; border-left: 5px solid var(--navy); line-height: 1.35; }
+h3 { font-size: 16.5px; color: var(--navy); margin: 22px 0 6px; }
+p { margin: 6px 0; }
+ul { margin: 4px 0 8px; padding-left: 20px; }
+li { margin: 4px 0; }
+.lead { font-size: 16.5px; }
+.tag { color: var(--navy); font-weight: 700; }
+.note { color: var(--mute); font-size: 14px; }
+code { font-family: "JetBrains Mono", Consolas, "D2Coding", monospace; font-size: 13px; background: #EDF2F0; padding: 1px 5px; border-radius: 3px; color: #1E2B2A; }
+.tw { overflow-x: auto; margin: 8px 0 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+th { background: var(--navy); color: #fff; font-weight: 500; text-align: left; padding: 7px 10px; }
+td { border-bottom: 1px solid var(--line); padding: 7px 10px; vertical-align: top; }
+table.kv { min-width: 0; }
+.kv td:first-child { width: 92px; color: var(--navy); font-weight: 700; white-space: nowrap; }
+.fig { border: 1px solid #D3DAD7; border-radius: 8px; padding: 12px 14px 10px; margin: 12px 0 14px; background: #fff; overflow-x: auto; }
+.fig .cap { font-weight: 700; color: #1D2321; font-size: 15px; margin-bottom: 8px; }
+.fig .cap span { font-weight: 400; color: var(--mute); font-size: 13.5px; }
+.fig svg { display: block; min-width: 640px; }
+.codebox { margin: 12px 0 14px; border: 1px solid #D3DAD7; border-radius: 8px; overflow: hidden; }
+.codebox .ct { background: #1E2B2A; color: #fff; font-size: 13.5px; padding: 6px 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.codebox .ct span { color: #A9C2BE; font-size: 12px; }
+.codebox pre { margin: 0; padding: 12px 14px; background: #F6F8F7; font-family: "JetBrains Mono", Consolas, "D2Coding", monospace; font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+.codebox .c { color: #2E7D72; }
+.codebox .k { color: #A0620A; }
+.hist { display: flex; gap: 16px; border: 1px solid #D3DAD7; border-radius: 8px; padding: 12px 14px; flex-wrap: wrap; }
+.hist .hl { flex: 1; min-width: 260px; }
+.hist .yr { display: inline-block; background: var(--navy); color: #fff; font-weight: 700; font-size: 13px; padding: 1px 10px; border-radius: 4px; margin-bottom: 4px; }
+.hist .seg th { background: var(--tint); color: #1D2321; font-weight: 700; }
+.hist .seg { min-width: 0; }
+.hist .lk { font-size: 13.5px; color: var(--mute); }
+.hist .lk a { color: var(--navy); }
+.hist .qr { display: none; }
+.yt { position: relative; display: block; max-width: 560px; margin: 10px 0 12px; border-radius: 8px; overflow: hidden; background: #000; line-height: 0; }
+.yt img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+.yt .play { position: absolute; left: 50%; top: 50%; width: 68px; height: 48px; margin: -24px 0 0 -34px; background: rgba(18,63,63,.9); border-radius: 12px; }
+.yt .play::after { content: ""; position: absolute; left: 27px; top: 14px; border-left: 18px solid #fff; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+.yt:hover .play { background: var(--amber); }
+footer { color: var(--mute); font-size: 13px; text-align: center; padding: 8px 0 0; }
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: 1fr; padding: 0 12px 60px; gap: 0; }
+  nav { position: static; max-height: none; padding: 16px 0 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+  nav .me, nav .role { width: 100%; margin: 0; }
+  nav a { border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px; background: #fff; }
+  section { padding: 16px 14px; }
+  header { padding: 20px 18px; }
+  body { font-size: 15px; }
+}
+
+.dim { color: var(--mute); }
+.glance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 2px 0 16px; }
+.glance > div { border-radius: 8px; padding: 12px 14px 13px; font-size: 14.5px; line-height: 1.55; position: relative; }
+.glance b { display: block; font-size: 12.5px; margin-bottom: 4px; }
+.glance .g1 { background: #F4F5F6; } .glance .g1 b { color: var(--mute); }
+.glance .g2 { background: #FBF1DC; } .glance .g2 b { color: #8A5A00; }
+.glance .g3 { background: var(--tint, #e9f0f8); } .glance .g3 b { color: var(--navy); }
+.glance > div + div::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -5px; border-left: 7px solid #9AA3A0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+@media (max-width: 760px) { .glance { grid-template-columns: 1fr; } .glance > div + div::before { left: 50%; top: -9px; margin: 0 0 0 -5px; border-top: 7px solid #9AA3A0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 0; } }
+.proj { font-size: 16px; margin: 0 0 6px; }
+.hist .ht { margin: 4px 0; }
+.hist .yt { margin-top: 12px; }
+.lane { overflow-x: auto; margin: 16px 0 4px; }
+.lane svg { display: block; min-width: 700px; }
+.key { font-size: 13.5px; color: var(--mute); margin: 6px 0 14px; }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 5px 0 14px; vertical-align: -1px; }
+.key i:first-child { margin-left: 0; }
+.exec td:nth-child(2) { background: #FFF6F0; }
+.exec td:nth-child(3) { background: #F0F5FF; }
+.exec td:nth-child(4) { background: #F7F8FA; }
+nav a.on { color: var(--navy); border-left-color: var(--navy); background: var(--tint); font-weight: 700; }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .wrap { grid-template-columns: 180px minmax(0, 1fr) !important; gap: 20px !important; padding: 0 16px 80px !important; }
+  nav { position: sticky !important; top: 0; max-height: 100vh !important; overflow-y: auto; padding: 28px 0 20px !important; display: block !important; }
+  nav .me, nav .role { width: auto !important; }
+  nav .me { margin-bottom: 2px !important; }
+  nav .role { margin-bottom: 14px !important; }
+  nav a { border: 0 !important; border-radius: 10px !important; background: none !important; padding: 7px 12px !important; }
+  nav a.on { background: #fff !important; }
+  section { padding: 20px 20px 18px !important; }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 58px; }
+  nav { position: sticky !important; top: 0; z-index: 10; display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; overflow-x: auto; white-space: nowrap; margin: 0 -12px; padding: 8px 12px !important; background: rgba(244,246,249,.96); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav .me, nav .role { display: none !important; }
+  nav a { flex: none; }
+  nav a.on { background: var(--navy) !important; color: #fff !important; border-color: var(--navy) !important; }
+}
+.hist .yr { background: var(--amber); }
+.codebox .ct span { color: #A9C2BE; }
+
+:root { --navy:#2F6BFF; --deep:#16181D; --ink:#191F28; --mute:#6B7684; --line:#E5E8EB; --bg:#F2F4F6; --tint:#E8F0FF; --amber:#FF7A2F; }
+body { font-size: 16px; line-height: 1.72; }
+.wrap { gap: 32px; }
+nav .me { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+nav a { border-left: 0; border-radius: 10px; padding: 7px 12px; color: #4E5968; }
+nav a:hover { background: #E9ECEF; color: var(--ink); border-left: 0; }
+nav a.on { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+header { background: var(--deep); border-radius: 24px; padding: 38px 36px 32px; margin-bottom: 16px; }
+header h1 { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+header .role { color: #C5CBD3; font-size: 18px; margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.chips span { background: rgba(255,255,255,.1); color: #E6E9ED; border-radius: 999px; padding: 5px 13px; font-size: 13.5px; }
+.chips span.hl { background: var(--navy); color: #fff; }
+section { border: 0; border-radius: 20px; padding: 30px 32px 26px; margin-bottom: 16px; }
+h2 { border-left: 0; padding-left: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+h2 .no { flex: none; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 10px; background: var(--tint); color: var(--navy); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; letter-spacing: 0; }
+h3 { color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: -0.015em; margin: 30px 0 8px; }
+.lead { font-size: 17.5px; }
+th { background: #F2F4F6; color: #4E5968; font-weight: 600; padding: 9px 12px; }
+th:first-child { border-radius: 10px 0 0 10px; } th:last-child { border-radius: 0 10px 10px 0; }
+td { border-bottom: 1px solid #EEF0F2; padding: 11px 12px; }
+.kv td:first-child { color: var(--mute); font-weight: 600; }
+.kv tr:last-child td { border-bottom: 0; }
+code { background: #F2F4F6; color: #333D4B; border-radius: 6px; padding: 2px 6px; }
+.fig { border: 0; background: #F7F8FA; border-radius: 16px; padding: 18px 18px 14px; }
+.fig .cap { color: var(--ink); }
+.fig svg > rect:first-child { fill: transparent; }
+.codebox { border: 0; border-radius: 16px; background: #16181D; }
+.codebox .ct { background: #16181D; border-bottom: 1px solid #2A2E36; padding: 13px 18px; color: #fff; font-weight: 600; }
+.codebox .ct span { color: #8B95A1; }
+.codebox pre { background: #16181D; color: #E6E9ED; padding: 16px 18px 18px; font-size: 13px; line-height: 1.7; }
+.codebox .c { color: #7E8B9A; } .codebox .k { color: #7FB0FF; }
+.hist { border: 0; background: #F7F8FA; border-radius: 16px; padding: 20px 22px; }
+.hist .yr { background: var(--ink); border-radius: 999px; padding: 2px 12px; }
+.hist .seg th { background: #ECEEF1; color: #4E5968; font-weight: 600; }
+.glance > div { border-radius: 14px; padding: 14px 16px 15px; }
+.glance .g1 { background: #F2F4F6; } .glance .g2 { background: #FFF1E8; } .glance .g2 b { color: #D9541A; }
+.glance .g3 { background: #E8F0FF; } .glance .g3 b { color: var(--navy); }
+.yt { border-radius: 16px; } .yt .play { background: rgba(22,24,29,.85); border-radius: 14px; } .yt:hover .play { background: var(--navy); }
+.note { color: var(--mute); }
+a { color: var(--navy); }
+@media (max-width: 760px) {
+  header { border-radius: 20px; padding: 28px 22px 24px; } header h1 { font-size: 36px; }
+  section { padding: 22px 18px 20px; border-radius: 18px; } h2 { font-size: 21px; }
+  nav a { border-radius: 999px; } nav a.on { background: var(--ink) !important; border-color: var(--ink) !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="me">오정빈</div>
+  <div class="role">UE5 클라이언트 프로그래머<br>전투(Combat) 시스템</div>
+  <a href="#s0">요약</a>
+<a href="#s1">경력</a>
+<a href="#s2">학력·교육·수상</a>
+<a href="#s3">프로젝트 경험</a>
+<a href="#s4">현재 버전 전투 시스템</a>
+<a href="#s5">1. 공격 판정</a>
+<a href="#s6">2. 데미지</a>
+<a href="#s7">3. 타격감</a>
+<a href="#s8">4. 콤보</a>
+<a href="#s9">5. 스킬, 보스 패턴</a>
+<a href="#s10">6. GAS 활용</a>
+<a href="#s11">7. 데디케이티드 서버</a>
+<a href="#s12">8. 엔진 레벨 문제 해결</a>
+<a href="#s13">9. 구현 방식과 유지보수</a>
+<a href="#s14">10. 네트워크·서버 비용</a>
+</nav>
+<main>
+<header><h1>오정빈</h1><div class="role">Unreal Engine 5 클라이언트 프로그래머</div><div class="chips"><span class="hl">전투 시스템</span><span>C++</span><span>Gameplay Ability System</span><span>Dedicated Server</span><span>네트워크 예측</span><span>StateTree</span><span>4년 6개월</span></div></header>
+<section id="s0">
+<h2>요약</h2>
+<p class="lead">UE5, C++, GAS 기반 데디케이티드 서버 멀티플레이 액션 게임에서 <b>전투 도메인(시스템 설계, 수치 공식, 구현)을 단독으로 담당</b>해 온 클라이언트 프로그래머입니다.</p>
+<ul>
+  <li><b>전투 상태 동기화와 지연 보정.</b> 판정은 서버 권위로 두고, 히트스톱·회피·넉백을 소유 클라이언트에서 예측한 뒤 서버와 같은 입력값으로 재현해 위치 보정(스냅) 없이 맞추는 구조를 설계했습니다.</li>
+  <li><b>네트워크 비용을 고려한 설계.</b> 보스 패턴 장판을 단계 수와 무관하게 패턴당 RPC 1개로 동기화하고, 복제 태그·RPC를 로컬 판단으로 대체해 전송량을 줄였습니다.</li>
+  <li><b>엔진 내부 동작에서 원인 찾기.</b> CharacterMovementComponent, GAS 직렬화, 몽타주 복제의 내부 동작을 추적해 원인을 찾고 고친 사례를 다수 보유하고 있습니다.</li>
+</ul>
+</section>
+<section id="s1">
+<h2>경력</h2>
+<div class="tw"><table class="kv">
+  <tr><td>회사</td><td><b>다이버스</b>, 클라이언트 프로그래머 <span class="dim">2022.05 ~ 재직 중 (4년 6개월)</span></td></tr>
+  <tr><td>프로젝트</td><td><b>Kingdom Under Fire: The Rise</b> <span class="dim">UE5 멀티플레이 액션 게임, 데디케이티드 서버, PC</span></td></tr>
+  <tr><td>조직</td><td>프로젝트 15인 중 클라이언트 4인</td></tr>
+  <tr><td>담당</td><td>전투 도메인 단독 담당: 근접·원거리 판정, 데미지·방어·비용·쿨타임, 피격·다운·사망, 회피·방어, 타겟락, 보스 패턴과 예고 장판, 전투 연출</td></tr>
+  <tr><td>기반</td><td>Epic Games의 Lyra Starter Game 기반(어빌리티 활성화 정책, 카메라 모드 등 기본 구조). 본 문서의 항목은 그 위에서 직접 설계·구현한 내용입니다.</td></tr>
+  <tr><td>기술</td><td>Unreal Engine 5, C++, Gameplay Ability System, Lyra, Dedicated Server</td></tr>
+</table></div>
+</section>
+<section id="s2">
+<h2>학력·교육·수상</h2>
+<div class="tw"><table class="kv">
+  <tr><td>학력</td><td><b>경영학사</b> 학점은행제, 교육부 장관 수여 <span class="dim">2021.02 취득</span></td></tr>
+  <tr><td>교육</td><td><b>서울게임아카데미</b> 프로그래밍 클라이언트 과정 <span class="dim">2019.12 ~ 2021.05, 개근</span></td></tr>
+  <tr><td>수상</td><td><b>강철포폴 공모전 최우수상</b> 서울게임아카데미 <span class="dim">2021.09</span></td></tr>
+</table></div>
+<h3>수상작: Unreal Engine 4 개인 포트폴리오 (2021.08)</h3>
+<p>강철포폴 공모전 최우수상 수상작입니다. 입사 전 혼자 제작했습니다.</p>
+<a class="yt" href="https://youtu.be/iubqDZkL7NI" target="_blank" rel="noopener" aria-label="수상작 영상 보기"><img src="https://i.ytimg.com/vi/iubqDZkL7NI/hqdefault.jpg" alt="Unreal Engine 4 개인 포트폴리오 영상 미리보기" loading="lazy"><span class="play"></span></a>
+
+</section>
+<section id="s3">
+<h2>프로젝트 경험</h2>
+<p class="proj"><b>Kingdom Under Fire: The Rise</b> <span class="dim">UE5 멀티플레이 액션 게임, 데디케이티드 서버, PC</span></p>
+<h3>공개된 결과물 (2024 트레일러 빌드)</h3>
+<div class="hist">
+  <div class="hl">
+    <div class="yr">2024.01</div>
+    <div class="ht"><b>1차 게임플레이 트레일러 공개</b> <span class="dim">KUF The Rise 1st Game Play Trailer, Creta 공식 발표, 2분 45초</span></div>
+    <div class="hd">트레일러에 수록된 <b>전투의 기획과 로직 구현을 담당</b>했습니다. 시네마틱, 아트, 사운드는 담당 범위가 아닙니다.</div>
+    <div class="tw"><table class="seg">
+      <tr><th style="width:86px">구간</th><th>전투 내용</th></tr>
+      <tr><td>0:36 ~ 0:52</td><td>사막 협곡 근접 전투, 대형 몬스터 교전</td></tr>
+      <tr><td>0:54 ~ 1:04</td><td>대검 타격과 폭발 연출</td></tr>
+      <tr><td>1:06 ~ 1:14</td><td>숲 지역 마법 공격</td></tr>
+      <tr><td>1:16 ~ 1:22</td><td>대형 비행 몬스터와 다수 인원 전투</td></tr>
+      <tr><td>1:24 ~ 1:38</td><td>설원 거인 보스전 (근접, 활)</td></tr>
+      <tr><td>1:40 ~ 2:00</td><td>숲 다수 전투, 야수형 보스전</td></tr>
+    </table></div>
+    <a class="yt" href="https://youtu.be/NzMX9QHIxIY" target="_blank" rel="noopener" aria-label="트레일러 영상 보기"><img src="https://i.ytimg.com/vi/NzMX9QHIxIY/hqdefault.jpg" alt="KUF The Rise 1st Game Play Trailer 미리보기" loading="lazy"><span class="play"></span></a>
+  </div>
+  </div>
+</section>
+<section id="s4">
+<h2>현재 버전의 전투 시스템</h2>
+<p class="lead">아래 내용은 트레일러 빌드가 아니라 현재 개발 중인 버전의 전투 시스템입니다. 공격 한 번을 7단계로 나누고, 단계마다 어느 머신에서 실행할지 먼저 정한 뒤 구현했습니다. 다른 전투 기능도 모두 같은 기준으로 나누었습니다.</p>
+<div class="lane"><svg viewBox="0 0 760 166" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="공격 한 번의 7단계가 소유 클라이언트, 서버, 다른 클라이언트 중 어디에서 실행되는지 보여주는 표"><text x="134.0" y="14" font-size="11" fill="#8B95A1" font-weight="600">1</text><text x="134.0" y="33" font-size="12" fill="#1c2430" font-weight="600">입력</text><text x="224.28571428571428" y="14" font-size="11" fill="#8B95A1" font-weight="600">2</text><text x="224.28571428571428" y="33" font-size="12" fill="#1c2430" font-weight="600">어빌리티 활성화</text><text x="314.57142857142856" y="14" font-size="11" fill="#8B95A1" font-weight="600">3</text><text x="314.57142857142856" y="33" font-size="12" fill="#1c2430" font-weight="600">몽타주 재생</text><text x="404.8571428571429" y="14" font-size="11" fill="#8B95A1" font-weight="600">4</text><text x="404.8571428571429" y="33" font-size="12" fill="#1c2430" font-weight="600">공격 판정</text><text x="495.14285714285717" y="14" font-size="11" fill="#8B95A1" font-weight="600">5</text><text x="495.14285714285717" y="33" font-size="12" fill="#1c2430" font-weight="600">데미지</text><text x="585.4285714285714" y="14" font-size="11" fill="#8B95A1" font-weight="600">6</text><text x="585.4285714285714" y="33" font-size="12" fill="#1c2430" font-weight="600">타격감</text><text x="675.7142857142858" y="14" font-size="11" fill="#8B95A1" font-weight="600">7</text><text x="675.7142857142858" y="33" font-size="12" fill="#1c2430" font-weight="600">콤보 연계</text><line x1="0" y1="44" x2="760" y2="44" stroke="#E2E5E9"/><rect x="0" y="54" width="4" height="20" fill="#FF7A2F"/><text x="12" y="68.0" font-size="12" fill="#1c2430" font-weight="600">소유 클라이언트</text><rect x="130.0" y="49" width="86.28571428571429" height="30" rx="3" fill="#FFF1E8"/><rect x="130.0" y="49" width="3" height="30" fill="#FF7A2F"/><text x="139.0" y="68.0" font-size="11.5" fill="#1c2430">입력</text><rect x="220.28571428571428" y="49" width="86.28571428571429" height="30" rx="3" fill="#FFF1E8"/><rect x="220.28571428571428" y="49" width="3" height="30" fill="#FF7A2F"/><text x="229.28571428571428" y="68.0" font-size="11.5" fill="#1c2430">예측 활성화</text><rect x="310.57142857142856" y="49" width="86.28571428571429" height="30" rx="3" fill="#FFF1E8"/><rect x="310.57142857142856" y="49" width="3" height="30" fill="#FF7A2F"/><text x="319.57142857142856" y="68.0" font-size="11.5" fill="#1c2430">재생</text><rect x="400.8571428571429" y="49" width="86.28571428571429" height="30" rx="3" fill="#FFF1E8"/><rect x="400.8571428571429" y="49" width="3" height="30" fill="#FF7A2F"/><text x="409.8571428571429" y="68.0" font-size="11.5" fill="#1c2430">히트스톱 예측</text><rect x="491.14285714285717" y="49" width="86.28571428571429" height="30" rx="3" fill="#FFF1E8"/><rect x="491.14285714285717" y="49" width="3" height="30" fill="#FF7A2F"/><text x="500.14285714285717" y="68.0" font-size="11.5" fill="#1c2430">결과 표시</text><rect x="581.4285714285714" y="49" width="86.28571428571429" height="30" rx="3" fill="#FFF1E8"/><rect x="581.4285714285714" y="49" width="3" height="30" fill="#FF7A2F"/><text x="590.4285714285714" y="68.0" font-size="11.5" fill="#1c2430">즉시 정지</text><rect x="671.7142857142858" y="49" width="86.28571428571429" height="30" rx="3" fill="#FFF1E8"/><rect x="671.7142857142858" y="49" width="3" height="30" fill="#FF7A2F"/><text x="680.7142857142858" y="68.0" font-size="11.5" fill="#1c2430">먼저 진행</text><line x1="0" y1="84" x2="760" y2="84" stroke="#E2E5E9"/><rect x="0" y="94" width="4" height="20" fill="#2F6BFF"/><text x="12" y="108.0" font-size="12" fill="#1c2430" font-weight="600">데디케이티드 서버</text><rect x="220.28571428571428" y="89" width="86.28571428571429" height="30" rx="3" fill="#E8F0FF"/><rect x="220.28571428571428" y="89" width="3" height="30" fill="#2F6BFF"/><text x="229.28571428571428" y="108.0" font-size="11.5" fill="#1c2430">검증 후 확정</text><rect x="310.57142857142856" y="89" width="86.28571428571429" height="30" rx="3" fill="#E8F0FF"/><rect x="310.57142857142856" y="89" width="3" height="30" fill="#2F6BFF"/><text x="319.57142857142856" y="108.0" font-size="11.5" fill="#1c2430">재생</text><rect x="400.8571428571429" y="89" width="86.28571428571429" height="30" rx="3" fill="#E8F0FF"/><rect x="400.8571428571429" y="89" width="3" height="30" fill="#2F6BFF"/><text x="409.8571428571429" y="108.0" font-size="11.5" fill="#1c2430">판정 확정</text><rect x="491.14285714285717" y="89" width="86.28571428571429" height="30" rx="3" fill="#E8F0FF"/><rect x="491.14285714285717" y="89" width="3" height="30" fill="#2F6BFF"/><text x="500.14285714285717" y="108.0" font-size="11.5" fill="#1c2430">계산·적용</text><rect x="581.4285714285714" y="89" width="86.28571428571429" height="30" rx="3" fill="#E8F0FF"/><rect x="581.4285714285714" y="89" width="3" height="30" fill="#2F6BFF"/><text x="590.4285714285714" y="108.0" font-size="11.5" fill="#1c2430">같은 이동 정지</text><rect x="671.7142857142858" y="89" width="86.28571428571429" height="30" rx="3" fill="#E8F0FF"/><rect x="671.7142857142858" y="89" width="3" height="30" fill="#2F6BFF"/><text x="680.7142857142858" y="108.0" font-size="11.5" fill="#1c2430">뒤따라 진행</text><line x1="0" y1="124" x2="760" y2="124" stroke="#E2E5E9"/><rect x="0" y="134" width="4" height="20" fill="#8B95A1"/><text x="12" y="148.0" font-size="12" fill="#1c2430" font-weight="600">다른 클라이언트</text><rect x="310.57142857142856" y="129" width="86.28571428571429" height="30" rx="3" fill="#EEF0F2"/><rect x="310.57142857142856" y="129" width="3" height="30" fill="#8B95A1"/><text x="319.57142857142856" y="148.0" font-size="11.5" fill="#1c2430">복제 재생</text><rect x="491.14285714285717" y="129" width="86.28571428571429" height="30" rx="3" fill="#EEF0F2"/><rect x="491.14285714285717" y="129" width="3" height="30" fill="#8B95A1"/><text x="500.14285714285717" y="148.0" font-size="11.5" fill="#1c2430">결과 표시</text><rect x="581.4285714285714" y="129" width="86.28571428571429" height="30" rx="3" fill="#EEF0F2"/><rect x="581.4285714285714" y="129" width="3" height="30" fill="#8B95A1"/><text x="590.4285714285714" y="148.0" font-size="11.5" fill="#1c2430">이펙트·리액션</text><line x1="0" y1="164" x2="760" y2="164" stroke="#E2E5E9"/></svg></div>
+<p class="key"><i style="background:#FF7A2F"></i>입력한 플레이어의 클라이언트. 서버 응답을 기다리지 않고 먼저 실행 <i style="background:#2F6BFF"></i>판정과 수치의 최종 결정 <i style="background:#8B95A1"></i>복제받아 표시</p>
+<p>아래 1 ~ 9장은 이 흐름의 단계별 구현입니다. 그림도 같은 색 구분을 씁니다. 코드는 구조를 보여주기 위해 일반화한 예시입니다.</p>
+<div class="fig"><div class="cap">그림 1. 공격 한 번이 처리되는 전체 흐름 <span>— 이 문서의 1 ~ 4장은 이 순서를 따라갑니다</span></div><svg viewBox="0 0 680 98" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="6" width="84.5" height="49.9" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="50.25" y="27.9" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="700" >입력</text><text x="50.25" y="40.9" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >공격·스킬 키</text><circle cx="8" cy="6" r="8" fill="#191F28"/><text x="8" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >1</text><line x1="94.5" y1="30.958" x2="97.0" y2="30.958" stroke="#191F28" stroke-width="1.5"/><polygon points="104.0,30.958 96.0,26.958 96.0,34.958" fill="#191F28"/><rect x="105.0" y="6" width="84.5" height="49.9" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="147.25" y="21.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="700" >어빌리티 활성화</text><text x="147.25" y="34.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >비용·쿨타임 확인</text><text x="147.25" y="47.3" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >태그 조건 검사</text><circle cx="105.0" cy="6" r="8" fill="#191F28"/><text x="105.0" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >2</text><line x1="191.5" y1="30.958" x2="194.0" y2="30.958" stroke="#191F28" stroke-width="1.5"/><polygon points="201.0,30.958 193.0,26.958 193.0,34.958" fill="#191F28"/><rect x="202.0" y="6" width="84.5" height="49.9" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="244.25" y="21.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="700" >몽타주 재생</text><text x="244.25" y="34.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >노티파이가 구간을</text><text x="244.25" y="47.3" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >이벤트로 알림</text><circle cx="202.0" cy="6" r="8" fill="#191F28"/><text x="202.0" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><line x1="288.5" y1="30.958" x2="291.0" y2="30.958" stroke="#191F28" stroke-width="1.5"/><polygon points="298.0,30.958 290.0,26.958 290.0,34.958" fill="#191F28"/><rect x="299.0" y="6" width="84.5" height="49.9" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="341.25" y="21.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="700" >공격 판정</text><text x="341.25" y="34.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >무기 궤적 Trace</text><text x="341.25" y="47.3" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >범위 Overlap</text><circle cx="299.0" cy="6" r="8" fill="#191F28"/><text x="299.0" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><line x1="385.5" y1="30.958" x2="388.0" y2="30.958" stroke="#191F28" stroke-width="1.5"/><polygon points="395.0,30.958 387.0,26.958 387.0,34.958" fill="#191F28"/><rect x="396.0" y="6" width="84.5" height="49.9" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="438.25" y="21.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="700" >데미지</text><text x="438.25" y="34.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >계산 → 가드</text><text x="438.25" y="47.3" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >→ 체력 반영</text><circle cx="396.0" cy="6" r="8" fill="#191F28"/><text x="396.0" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >5</text><line x1="482.5" y1="30.958" x2="485.0" y2="30.958" stroke="#191F28" stroke-width="1.5"/><polygon points="492.0,30.958 484.0,26.958 484.0,34.958" fill="#191F28"/><rect x="493.0" y="6" width="84.5" height="49.9" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="535.25" y="21.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="700" >타격감</text><text x="535.25" y="34.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >히트스톱, 리액션</text><text x="535.25" y="47.3" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >밀림, 이펙트</text><circle cx="493.0" cy="6" r="8" fill="#191F28"/><text x="493.0" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >6</text><line x1="579.5" y1="30.958" x2="582.0" y2="30.958" stroke="#191F28" stroke-width="1.5"/><polygon points="589.0,30.958 581.0,26.958 581.0,34.958" fill="#191F28"/><rect x="590.0" y="6" width="84.5" height="49.9" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="632.25" y="21.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="700" >콤보 연계</text><text x="632.25" y="34.4" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >다음 입력이면</text><text x="632.25" y="47.3" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >다음 스텝으로</text><circle cx="590.0" cy="6" r="8" fill="#191F28"/><text x="590.0" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >7</text><rect x="113.0" y="61.916" width="68.5" height="15" rx="7.5" fill="#191F28"/><text x="147.25" y="72.9" font-size="8.8" text-anchor="middle" fill="#fff" font-weight="700" >6장 GAS 활용</text><rect x="307.0" y="61.916" width="68.5" height="15" rx="7.5" fill="#191F28"/><text x="341.25" y="72.9" font-size="8.8" text-anchor="middle" fill="#fff" font-weight="700" >1장</text><rect x="404.0" y="61.916" width="68.5" height="15" rx="7.5" fill="#191F28"/><text x="438.25" y="72.9" font-size="8.8" text-anchor="middle" fill="#fff" font-weight="700" >2장</text><rect x="501.0" y="61.916" width="68.5" height="15" rx="7.5" fill="#191F28"/><text x="535.25" y="72.9" font-size="8.8" text-anchor="middle" fill="#fff" font-weight="700" >3장</text><rect x="598.0" y="61.916" width="68.5" height="15" rx="7.5" fill="#191F28"/><text x="632.25" y="72.9" font-size="8.8" text-anchor="middle" fill="#fff" font-weight="700" >4장</text><text x="8" y="91.9" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >스킬·보스 패턴·회피 등 나머지 전투 시스템은 5장, 서버 환경 대응은 7장, 구현 방식과 유지보수는 9장에 정리했습니다.</text></svg></div>
+</section>
+<section id="s5">
+<h2><span class="no">1</span>공격 판정 (Trace)</h2>
+<div class="glance"><div class="g1"><b>문제</b>서버만 판정하면 공격자의 타격 반응이 지연만큼 늦다</div><div class="g2"><b>방법</b>판정은 서버가 하고, 히트스톱만 공격자 클라이언트가 예측</div><div class="g3"><b>결과</b>즉각적인 타격감과 믿을 수 있는 판정을 함께 확보</div></div>
+<div class="fig"><div class="cap">그림 2. 근접 공격 1회의 처리 순서 <span>— 판정은 서버가 하고, 타격감(히트스톱)은 공격자 클라이언트가 먼저 보여준 뒤 서버와 맞춘다</span></div><svg viewBox="0 0 680 367" width="100%" xmlns="http://www.w3.org/2000/svg"><line x1="115" y1="22" x2="115" y2="345.14" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="20" y="0" width="190" height="22" rx="4" fill="#FF7A2F"/><text x="115" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >소유 클라이언트 (공격자)</text><line x1="340" y1="22" x2="340" y2="345.14" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="245" y="0" width="190" height="22" rx="4" fill="#2F6BFF"/><text x="340" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >데디케이티드 서버</text><line x1="565" y1="22" x2="565" y2="345.14" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="470" y="0" width="190" height="22" rx="4" fill="#8A909A"/><text x="565" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >다른 클라이언트</text><rect x="17.0" y="30" width="196" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="115" y="46.3" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >공격 판정 구간 시작</text><text x="115" y="60.5" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >로컬 트레이스 시작 (예측용)</text><circle cx="17.0" cy="30" r="8" fill="#191F28"/><text x="17.0" y="33.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >1</text><line x1="119" y1="91.428" x2="329" y2="91.428" stroke="#5A6270" stroke-width="1.6"/><polygon points="336,91.428 327,86.928 327,95.928" fill="#5A6270"/><text x="227.5" y="85.4" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >RPC : 판정 시작 요청 + 판정 설정</text><circle cx="131" cy="91.428" r="8" fill="#5A6270"/><text x="131" y="95.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >2</text><rect x="242.0" y="101.428" width="196" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="340" y="117.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >설정 검증 후 판정 구간 열기</text><text x="340" y="131.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >크기·길이 상한, 허용 타입 검사</text><circle cx="242.0" cy="101.428" r="8" fill="#191F28"/><text x="242.0" y="105.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><rect x="17.0" y="152.856" width="196" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="115" y="169.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >로컬 히트 감지 → 즉시 히트스톱</text><text x="115" y="183.4" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >서버 응답을 기다리지 않음 (예측)</text><circle cx="17.0" cy="152.856" r="8" fill="#191F28"/><text x="17.0" y="156.456" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><rect x="242.0" y="152.856" width="196" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="340" y="169.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >무기 궤적 스윕 → 히트 판정</text><text x="340" y="183.4" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >데미지 적용 (서버만 수행)</text><circle cx="242.0" cy="152.856" r="8" fill="#191F28"/><text x="242.0" y="156.456" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><line x1="119" y1="214.284" x2="329" y2="214.284" stroke="#5A6270" stroke-width="1.6"/><polygon points="336,214.284 327,209.784 327,218.784" fill="#5A6270"/><text x="227.5" y="208.3" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >이동 RPC : 이동 데이터 + 히트스톱 플래그</text><circle cx="131" cy="214.284" r="8" fill="#5A6270"/><text x="131" y="217.884" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >5</text><rect x="242.0" y="224.284" width="196" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="340" y="240.6" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >같은 이동에서 히트스톱 적용</text><text x="340" y="254.8" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >지속 시간 상한 검증 → 위치 보정 없음</text><circle cx="242.0" cy="224.284" r="8" fill="#191F28"/><text x="242.0" y="227.884" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >6</text><line x1="336" y1="285.712" x2="126" y2="285.712" stroke="#5A6270" stroke-width="1.6"/><polygon points="119,285.712 128,281.212 128,290.212" fill="#5A6270"/><text x="227.5" y="279.7" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >체력 복제 / 히트 Multicast</text><circle cx="324" cy="285.712" r="8" fill="#5A6270"/><text x="324" y="289.312" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >7</text><line x1="344" y1="285.712" x2="554" y2="285.712" stroke="#5A6270" stroke-width="1.6"/><polygon points="561,285.712 552,281.212 552,290.212" fill="#5A6270"/><text x="452.5" y="279.7" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >히트 Multicast (위치, 노멀)</text><circle cx="356" cy="285.712" r="8" fill="#5A6270"/><text x="356" y="289.312" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >7</text><rect x="17.0" y="295.712" width="196" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="115" y="312.0" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >예측 결과 보정</text><text x="115" y="326.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >로컬에서 놓친 히트의 히트스톱 추가</text><circle cx="17.0" cy="295.712" r="8" fill="#191F28"/><text x="17.0" y="299.312" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >8</text><rect x="467.0" y="295.712" width="196" height="25.2" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="565" y="312.0" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >히트 이펙트, 피격 리액션 재생</text><circle cx="467.0" cy="295.712" r="8" fill="#191F28"/><text x="467.0" y="299.312" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >8</text><line x1="8" y1="357.14" x2="30" y2="357.14" stroke="#5A6270" stroke-width="1.6"/><polygon points="36,357.14 28,353.14 28,361.14" fill="#5A6270"/><text x="42" y="360.6" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >네트워크 전송</text><rect x="115.986" y="351.14" width="16" height="12" rx="2" fill="#E8F0FF" stroke="#2F6BFF"/><text x="136.986" y="360.6" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >서버에서 실행</text><rect x="210.97199999999998" y="351.14" width="16" height="12" rx="2" fill="#fff" stroke="#D1D6DB"/><text x="231.97199999999998" y="360.6" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >클라이언트에서 실행</text><text x="329.952" y="360.6" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >숫자 = 실행 순서 (같은 숫자는 동시 진행)</text></svg></div>
+<div class="block">
+<h3>무기 궤적 판정 — 서버 권위 판정 + 클라이언트 예측</h3>
+<ul>
+  <li><b>문제</b> : 판정을 서버에만 두면 공격자의 타격 반응이 왕복 지연만큼 늦고, 클라이언트에 두면 판정을 신뢰할 수 없음.</li>
+  <li><b>설계</b> : 데미지 판정은 서버만 수행. 소유 클라이언트는 같은 무기 소켓으로 로컬 트레이스를 돌려 <b>히트스톱만 예측</b>하고, 로컬에서 놓친 히트는 서버 확정 시점에 같은 스윙 안에서 보정.</li>
+  <li>이전 프레임의 소켓 구간을 보관해 현재 프레임과 이어 스윕 → 프레임 드랍이나 빠른 스윙에서도 판정 누락 방지. 공격 전에도 소켓을 백그라운드 샘플링해 첫 프레임부터 온전한 궤적으로 판정.</li>
+  <li>서버의 무기 궤적을 클라이언트와 일치시키기 위한 본 갱신 처리는 7장 참조.</li>
+  <li>클라이언트가 보낸 판정 시작 설정은 서버에서 크기·길이 상한과 허용 타입으로 검증. 판정 시작·종료 연출은 RepNotify 대신 Unreliable Multicast로 전송.</li>
+</ul>
+</div>
+<div>
+<h3>판정 종류와 범위 공격</h3>
+<ul>
+  <li><b>판정 구간</b> : 몽타주의 노티파이 구간이 판정의 시작과 끝을 정하고, 판정 모양·크기·소켓은 구간마다 데이터로 지정. 길이가 시간에 따라 늘어나는 성장형 판정도 지원.</li>
+  <li><b>중복 타격 방지</b> : 한 번의 스윙에서 같은 대상은 한 번만 맞도록 스윙 단위로 맞은 대상을 기록.</li>
+  <li><b>범위 공격</b> : 폭발·충격파·빔은 구·캡슐 Overlap으로 반경 안 모든 대상을 수집. 채널 스윕은 첫 Block에서 멈춰 한 명만 잡히기 때문에 Overlap으로 구현하고, 맞은 위치·방향·물리 재질을 복원해 거리 감쇠와 방향별 리액션에 사용.</li>
+  <li><b>원거리</b> : 투사체 충돌 지점의 위치·노멀·표면 타입을 판정 결과로 넘겨 박힘 연출과 재질별 이펙트에 사용.</li>
+</ul>
+</div>
+</section>
+<section id="s6">
+<h2><span class="no">2</span>데미지 — 계산과 적용</h2>
+<div class="glance"><div class="g1"><b>문제</b>판정·계산·적용이 섞이면 수치를 바꿀 때마다 코드를 고쳐야 한다</div><div class="g2"><b>방법</b>판정 → 계산 → 적용 3단계로 분리하고 전부 서버에서 실행</div><div class="g3"><b>결과</b>계수는 테이블에서 조정하고 클라이언트에는 결과만 복제</div></div>
+<div class="fig"><div class="cap">그림 3. 피해 한 번이 처리되는 과정 <span>— 히트가 확정된 뒤 체력이 깎이고 화면에 보이기까지</span></div><svg viewBox="0 0 680 230" width="100%" xmlns="http://www.w3.org/2000/svg"><text x="8" y="14.0" font-size="10.2" text-anchor="start" fill="#191F28" font-weight="700" >계산 단계</text><text x="70" y="14.0" font-size="9.6" text-anchor="start" fill="#6A707B" font-weight="400" >ExecutionCalculation — 피해량을 정한다</text><rect x="8" y="28" width="99" height="52.0" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="57.5" y="43.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >히트 확정</text><text x="57.5" y="57.6" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >맞은 위치·재질을</text><text x="57.5" y="71.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >컨텍스트에 기록</text><circle cx="8" cy="28" r="8" fill="#191F28"/><text x="8" y="31.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >1</text><line x1="109" y1="53.992999999999995" x2="113" y2="53.992999999999995" stroke="#191F28" stroke-width="1.5"/><polygon points="120,53.992999999999995 112,49.992999999999995 112,57.992999999999995" fill="#191F28"/><rect x="121" y="28" width="99" height="52.0" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="170.5" y="43.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >크리티컬</text><text x="170.5" y="57.6" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >확률 판정 후</text><text x="170.5" y="71.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >배율 적용</text><circle cx="121" cy="28" r="8" fill="#191F28"/><text x="121" y="31.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >2</text><line x1="222" y1="53.992999999999995" x2="226" y2="53.992999999999995" stroke="#191F28" stroke-width="1.5"/><polygon points="233,53.992999999999995 225,49.992999999999995 225,57.992999999999995" fill="#191F28"/><rect x="234" y="28" width="99" height="52.0" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="283.5" y="43.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >타수 계수 · 편차</text><text x="283.5" y="57.6" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >스킬 타수별 계수</text><text x="283.5" y="71.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >난수 편차</text><circle cx="234" cy="28" r="8" fill="#191F28"/><text x="234" y="31.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><line x1="335" y1="53.992999999999995" x2="339" y2="53.992999999999995" stroke="#191F28" stroke-width="1.5"/><polygon points="346,53.992999999999995 338,49.992999999999995 338,57.992999999999995" fill="#191F28"/><rect x="347" y="28" width="99" height="52.0" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="396.5" y="43.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >방어력 차감</text><text x="396.5" y="57.6" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >대상 방어력만큼</text><text x="396.5" y="71.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >감소</text><circle cx="347" cy="28" r="8" fill="#191F28"/><text x="347" y="31.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><line x1="448" y1="53.992999999999995" x2="452" y2="53.992999999999995" stroke="#191F28" stroke-width="1.5"/><polygon points="459,53.992999999999995 451,49.992999999999995 451,57.992999999999995" fill="#191F28"/><rect x="460" y="28" width="99" height="52.0" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="509.5" y="43.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >거리 · 재질 감쇠</text><text x="509.5" y="57.6" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >거리, 약점 등</text><text x="509.5" y="71.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >물리 재질 배율</text><circle cx="460" cy="28" r="8" fill="#191F28"/><text x="460" y="31.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >5</text><line x1="561" y1="53.992999999999995" x2="565" y2="53.992999999999995" stroke="#191F28" stroke-width="1.5"/><polygon points="572,53.992999999999995 564,49.992999999999995 564,57.992999999999995" fill="#191F28"/><rect x="573" y="28" width="99" height="52.0" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="622.5" y="43.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >최소 피해 보장</text><text x="622.5" y="57.6" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >최소 1</text><text x="622.5" y="71.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >비정상 값 방어</text><circle cx="573" cy="28" r="8" fill="#191F28"/><text x="573" y="31.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >6</text><rect x="8" y="87.98599999999999" width="664" height="22" rx="3" fill="#F4F5F7"/><text x="340.0" y="103.0" font-size="10.2" text-anchor="middle" fill="#191F28" font-weight="500" >각 단계의 계수는 스킬 테이블과 스탯에서 가져오며, 계산 순서만 코드에 둡니다</text><line x1="340.0" y1="111.98599999999999" x2="340.0" y2="123.98599999999999" stroke="#191F28" stroke-width="1.5"/><polygon points="340.0,129.986 335.5,121.98599999999999 344.5,121.98599999999999" fill="#191F28"/><text x="8" y="144.0" font-size="10.2" text-anchor="start" fill="#191F28" font-weight="700" >적용 단계</text><text x="70" y="144.0" font-size="9.6" text-anchor="start" fill="#6A707B" font-weight="400" >AttributeSet — 계산된 피해를 대상에게 반영한다</text><rect x="8" y="157.986" width="121.6" height="52.0" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="68.8" y="173.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >가드 판정</text><text x="68.8" y="187.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >방어 중이면</text><text x="68.8" y="201.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >스태미나로 흡수</text><circle cx="8" cy="157.986" r="8" fill="#191F28"/><text x="8" y="161.58599999999998" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >7</text><line x1="131.6" y1="183.97899999999998" x2="135.6" y2="183.97899999999998" stroke="#191F28" stroke-width="1.5"/><polygon points="142.6,183.97899999999998 134.6,179.97899999999998 134.6,187.97899999999998" fill="#191F28"/><rect x="143.6" y="157.986" width="121.6" height="52.0" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="204.39999999999998" y="173.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >칩 데미지</text><text x="204.39999999999998" y="187.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >못 막은 만큼만 통과</text><text x="204.39999999999998" y="201.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >소진 시 가드 브레이크</text><circle cx="143.6" cy="157.986" r="8" fill="#191F28"/><text x="143.6" y="161.58599999999998" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >8</text><line x1="267.2" y1="183.97899999999998" x2="271.2" y2="183.97899999999998" stroke="#191F28" stroke-width="1.5"/><polygon points="278.2,183.97899999999998 270.2,179.97899999999998 270.2,187.97899999999998" fill="#191F28"/><rect x="279.2" y="157.986" width="121.6" height="52.0" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="340.0" y="173.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >체력 차감</text><text x="340.0" y="187.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >남은 피해를</text><text x="340.0" y="201.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >체력에 반영</text><circle cx="279.2" cy="157.986" r="8" fill="#191F28"/><text x="279.2" y="161.58599999999998" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >9</text><line x1="402.79999999999995" y1="183.97899999999998" x2="406.79999999999995" y2="183.97899999999998" stroke="#191F28" stroke-width="1.5"/><polygon points="413.79999999999995,183.97899999999998 405.79999999999995,179.97899999999998 405.79999999999995,187.97899999999998" fill="#191F28"/><rect x="414.79999999999995" y="157.986" width="121.6" height="52.0" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="475.59999999999997" y="173.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >후속 처리</text><text x="475.59999999999997" y="187.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >피격 리액션 발동</text><text x="475.59999999999997" y="201.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >체력 0이면 사망</text><circle cx="414.79999999999995" cy="157.986" r="8" fill="#191F28"/><text x="414.79999999999995" y="161.58599999999998" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >10</text><line x1="538.4" y1="183.97899999999998" x2="542.4" y2="183.97899999999998" stroke="#191F28" stroke-width="1.5"/><polygon points="549.4,183.97899999999998 541.4,179.97899999999998 541.4,187.97899999999998" fill="#191F28"/><rect x="550.4" y="157.986" width="121.6" height="52.0" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="611.1999999999999" y="173.9" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >복제 · 연출</text><text x="611.1999999999999" y="187.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >체력·상태 태그 복제</text><text x="611.1999999999999" y="201.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >각 클라이언트가 연출</text><circle cx="550.4" cy="157.986" r="8" fill="#191F28"/><text x="550.4" y="161.58599999999998" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >11</text><text x="8" y="225.0" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >두 단계 모두 서버에서만 실행되고, 클라이언트에는 결과(체력, 상태 태그)만 복제됩니다.</text></svg></div>
+<ul>
+  <li><b>판정과 계산의 분리</b> : 판정(1장)은 "누가 어디를 맞았는가"만 정하고, 맞은 위치·방향·재질을 GameplayEffectContext에 실어 넘김. 피해량은 ExecutionCalculation이, 대상 반영은 AttributeSet이 맡아 세 단계가 서로의 내부를 모름.</li>
+  <li><b>서버 전용</b> : 계산과 적용은 서버에서만 실행. 클라이언트는 복제된 체력과 상태 태그로 결과를 표시.</li>
+</ul>
+
+<div class="tw"><table>
+  <tr><th style="width:92px">영역</th><th>구현 내용</th></tr>
+  <tr><td><b>스탯 · 파생 수치</b></td><td>기본 스탯 5종과 직업별 계수 테이블로 최대 FP·스태미나, 재생량, 공격력, 크리티컬 피해, 방어력, 공격 속도를 계산. 기획과 계산식을 공동 설계(9장).</td></tr>
+  <tr><td><b>데미지</b></td><td>ExecutionCalculation 기반 피해 공식 — 크리티컬, 피해 증폭, 방어력, 거리 감쇠, 물리 재질(약점) 감쇠. 플레이어와 몬스터의 어트리뷰트 소스를 분리 처리하고 비정상 값(NaN) 방어.</td></tr>
+  <tr><td><b>방어 · 가드</b></td><td>막은 피해를 스태미나로 흡수하고 못 막은 만큼만 칩 데미지로 적용. 스태미나 소진 시 가드 브레이크 — 판정은 서버에서만 하고 클라이언트는 복제된 태그로 경직을 따라감. 완전 방어 시 공격자에게 반동 이벤트 전달.</td></tr>
+</table></div>
+</section>
+<section id="s7">
+<h2><span class="no">3</span>타격감 — 히트스톱 · 피격 반응 · 연출</h2>
+<div class="glance"><div class="g1"><b>문제</b>클라이언트만 멈추거나 서버만 밀면 위치 보정이 생긴다</div><div class="g2"><b>방법</b>히트스톱과 밀림을 양쪽이 같은 값으로 같은 이동에서 실행</div><div class="g3"><b>결과</b>위치 보정 없이 즉시 반응하는 타격감</div></div>
+<div class="block">
+<h3>3-1. 히트스톱 — 이동 예측 데이터에 실어 서버·클라이언트가 같은 프레임에 정지</h3>
+<div class="fig"><div class="cap">그림 4. 히트스톱 동기화 <span>— 클라이언트만 멈출 때와 같은 이동에서 함께 멈출 때</span></div><svg viewBox="0 0 680 216" width="100%" xmlns="http://www.w3.org/2000/svg"><text x="8" y="18.0" font-size="10.4" text-anchor="start" fill="#191F28" font-weight="700" >클라이언트만 멈추는 경우</text><text x="8" y="44.0" font-size="9.6" text-anchor="start" fill="#6A707B" font-weight="400" >클라이언트 몽타주</text><rect x="170" y="30" width="160" height="20" rx="3" fill="#FFF1E8" stroke="#FF7A2F"/><text x="250.0" y="43.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >진행</text><rect x="330" y="30" width="70" height="20" rx="3" fill="#F4F5F7" stroke="#8A909A" stroke-dasharray="4 3"/><text x="365.0" y="43.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >정지</text><rect x="400" y="30" width="250" height="20" rx="3" fill="#FFF1E8" stroke="#FF7A2F"/><text x="525.0" y="43.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >진행</text><text x="8" y="74.0" font-size="9.6" text-anchor="start" fill="#6A707B" font-weight="400" >서버 몽타주</text><rect x="170" y="60" width="410" height="20" rx="3" fill="#E8F0FF" stroke="#2F6BFF"/><text x="375.0" y="73.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >멈추지 않고 진행</text><line x1="580" y1="26" x2="580" y2="84" stroke="#E5484D" stroke-dasharray="3 3"/><line x1="650" y1="26" x2="650" y2="84" stroke="#E5484D" stroke-dasharray="3 3"/><text x="615.0" y="98.0" font-size="9.4" text-anchor="middle" fill="#E5484D" font-weight="700" >루트모션 진행 차이 → 위치 보정</text><line x1="330" y1="24" x2="330" y2="82" stroke="#191F28" stroke-width="1.2"/><text x="330" y="20.0" font-size="9.2" text-anchor="middle" fill="#191F28" font-weight="400" >타격</text><text x="8" y="126.0" font-size="10.4" text-anchor="start" fill="#191F28" font-weight="700" >히트스톱을 이동 데이터에 실어 보내는 경우</text><text x="8" y="152.0" font-size="9.6" text-anchor="start" fill="#6A707B" font-weight="400" >클라이언트 몽타주</text><rect x="170" y="138" width="160" height="20" rx="3" fill="#FFF1E8" stroke="#FF7A2F"/><text x="250.0" y="151.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >진행</text><rect x="330" y="138" width="70" height="20" rx="3" fill="#F4F5F7" stroke="#8A909A" stroke-dasharray="4 3"/><text x="365.0" y="151.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >정지</text><rect x="400" y="138" width="250" height="20" rx="3" fill="#FFF1E8" stroke="#FF7A2F"/><text x="525.0" y="151.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >진행</text><text x="8" y="182.0" font-size="9.6" text-anchor="start" fill="#6A707B" font-weight="400" >서버 몽타주</text><rect x="170" y="168" width="160" height="20" rx="3" fill="#E8F0FF" stroke="#2F6BFF"/><text x="250.0" y="181.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >진행</text><rect x="330" y="168" width="70" height="20" rx="3" fill="#F4F5F7" stroke="#8A909A" stroke-dasharray="4 3"/><text x="365.0" y="181.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >정지</text><rect x="400" y="168" width="250" height="20" rx="3" fill="#E8F0FF" stroke="#2F6BFF"/><text x="525.0" y="181.5" font-size="9.4" text-anchor="middle" fill="#191F28" font-weight="400" >진행</text><text x="656" y="168.0" font-size="9.6" text-anchor="start" fill="#2F6BFF" font-weight="700" >일치</text><line x1="330" y1="132" x2="330" y2="190" stroke="#191F28" stroke-width="1.2"/><text x="330" y="128.0" font-size="9.2" text-anchor="middle" fill="#191F28" font-weight="400" >타격</text><text x="8" y="208.0" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >서버는 클라이언트가 멈춘 그 이동(move)에서 같은 시간만큼 멈추므로, 두 몽타주의 진행이 벌어지지 않습니다.</text></svg></div>
+<ul>
+  <li><b>문제</b> : 히트스톱 동안 몽타주가 클라이언트에서만 멈추면 루트모션 진행이 서버와 벌어져 위치 보정이 발생.</li>
+  <li><b>설계</b> : 히트스톱 요청을 CharacterMovementComponent의 네트워크 이동 데이터(<code>FCharacterNetworkMoveData</code>, <code>FSavedMove</code> 확장)에 실어, 서버가 <b>같은 이동(move)에서 같은 시간만큼</b> 정지하도록 구현. 서버는 지속 시간을 상한으로 검증하고, 이동 리플레이 중에는 다시 적용하지 않음.</li>
+  <li>애니메이션 전체를 멈추는 대신 재생 중인 몽타주의 PlayRate만 낮춰, 루트모션과 노티파이는 멈추고 로코모션·IK 등 나머지 애니메이션 그래프는 유지.</li>
+  <li>몬스터는 히트스톱을 기본으로 끄도록 분리 — 몬스터 몽타주가 늘어나면 미리 깐 예고 장판의 진행도와 실제 판정 시점이 어긋나기 때문.</li>
+</ul>
+</div>
+<div class="codebox"><div class="ct"><b>코드 1. 히트스톱을 이동 예측 데이터에 싣기</b><span>구조 설명용 예시 코드</span></div><pre><span class="c">// (1) 공격자 클라이언트 : 히트스톱을 '다음 이동'에 실어 보낼 동작으로 기록한다</span>
+<span class="k">void</span> UCombatMovementComponent::RequestHitStop(<span class="k">float</span> Duration)
+{
+    PendingActions.Flags |= EMoveAction::HitStop;
+    PendingActions.HitStopDuration = FMath::Max(PendingActions.HitStopDuration, Duration);
+}
+
+<span class="c">// (2) 서버 : 클라이언트가 보낸 이동 데이터를 그대로 믿지 않고 범위를 제한한 뒤, 같은 이동(move)에서 실행한다</span>
+<span class="k">void</span> UCombatMovementComponent::MoveAutonomous(<span class="k">float</span> TimeStamp, <span class="k">float</span> DeltaTime, <span class="k">uint8</span> Flags, <span class="k">const</span> FVector&amp; Accel)
+{
+    <span class="k">if</span> (<span class="k">const</span> FCombatNetworkMoveData* MoveData = GetCombatMoveData())
+    {
+        PendingActions = Sanitize(MoveData-&gt;Actions);      <span class="c">// 지속 시간을 허용 범위로 제한</span>
+    }
+    Super::MoveAutonomous(TimeStamp, DeltaTime, Flags, Accel);
+}
+
+<span class="c">// (3) 정지 방식 : 몽타주 PlayRate만 낮춘다 → 루트모션·노티파이만 멈추고 로코모션·IK는 유지</span>
+<span class="k">void</span> UCombatMovementComponent::BeginHitStop(<span class="k">float</span> Duration)
+{
+    <span class="k">if</span> (HitStopRemaining &gt; 0.f)                             <span class="c">// 이미 멈춰 있으면 길이만 연장</span>
+    {
+        HitStopRemaining = FMath::Max(HitStopRemaining, Duration);
+        <span class="k">return</span>;
+    }
+    <span class="k">if</span> (FAnimMontageInstance* Montage = FindActiveMontage())
+    {
+        SavedPlayRate = Montage-&gt;GetPlayRate();
+        Montage-&gt;SetPlayRate(HitStopPlayRate);
+        HitStopRemaining = Duration;
+    }
+}</pre></div>
+<div>
+<h3>3-2. 피격 밀림 · 다운 — 예측 위치 보정 없는 넉백</h3>
+<div class="fig"><div class="cap">그림 5. 피격 밀림 동기화 <span>— 서버가 정한 값을 피격자 클라이언트에도 보내 양쪽이 같은 이동을 만든다</span></div><svg viewBox="0 0 680 230" width="100%" xmlns="http://www.w3.org/2000/svg"><line x1="115" y1="22" x2="115" y2="222.284" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="20" y="0" width="190" height="22" rx="4" fill="#FF7A2F"/><text x="115" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >피격자 클라이언트 (소유)</text><line x1="340" y1="22" x2="340" y2="222.284" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="245" y="0" width="190" height="22" rx="4" fill="#2F6BFF"/><text x="340" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >데디케이티드 서버</text><line x1="565" y1="22" x2="565" y2="222.284" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="470" y="0" width="190" height="22" rx="4" fill="#8A909A"/><text x="565" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >다른 클라이언트</text><rect x="240.0" y="30" width="200" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="340" y="46.3" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >밀림 거리 계산</text><text x="340" y="60.5" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >공격자 스킬 테이블 값 기준</text><circle cx="240.0" cy="30" r="8" fill="#191F28"/><text x="240.0" y="33.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >1</text><line x1="336" y1="91.428" x2="126" y2="91.428" stroke="#5A6270" stroke-width="1.6"/><polygon points="119,91.428 128,86.928 128,95.928" fill="#5A6270"/><text x="227.5" y="85.4" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >Client RPC : 배율·속도 (양자화 값)</text><circle cx="324" cy="91.428" r="8" fill="#5A6270"/><text x="324" y="95.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >2</text><rect x="15.0" y="101.428" width="200" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="115" y="117.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >같은 Root Motion Source 생성</text><text x="115" y="131.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >서버와 같은 값이라 소스가 매칭됨</text><circle cx="15.0" cy="101.428" r="8" fill="#191F28"/><text x="15.0" y="105.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><rect x="240.0" y="101.428" width="200" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="340" y="117.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >Root Motion Source 적용</text><text x="340" y="131.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >수평만 밀고 중력은 유지</text><circle cx="240.0" cy="101.428" r="8" fill="#191F28"/><text x="240.0" y="105.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><line x1="344" y1="162.856" x2="554" y2="162.856" stroke="#5A6270" stroke-width="1.6"/><polygon points="561,162.856 552,158.356 552,167.356" fill="#5A6270"/><text x="452.5" y="156.9" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >이동 복제</text><circle cx="356" cy="162.856" r="8" fill="#5A6270"/><text x="356" y="166.456" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><rect x="15.0" y="172.856" width="200" height="25.2" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="115" y="189.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >위치 보정 없이 밀림</text><circle cx="15.0" cy="172.856" r="8" fill="#191F28"/><text x="15.0" y="176.456" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >5</text><rect x="465.0" y="172.856" width="200" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="565" y="189.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >몽타주 루트모션을 무시하고</text><text x="565" y="203.4" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >서버 이동을 그대로 따라감</text><circle cx="465.0" cy="172.856" r="8" fill="#191F28"/><text x="465.0" y="176.456" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >5</text></svg></div>
+<ul>
+  <li><b>문제</b> : 서버에서만 캐릭터를 밀면 피격자 클라이언트의 예측 위치와 어긋나 순간이동처럼 보정됨. 또 몽타주 루트모션이 넉백 속도를 덮어써 밀림이 적용되지 않는 현상이 있었음.</li>
+  <li><b>설계</b> : 밀림 거리는 공격자 스킬 테이블 값으로 서버가 계산하고, 리액션 몽타주의 <b>루트모션 배율</b>로 그 거리를 맞춤. 제자리 섹션은 물리 Launch로 대체. 같은 배율·속도를 소유 클라이언트에 RPC로 전달해 양쪽이 같은 이동을 수행.</li>
+  <li>다운 상태 피격은 Override 방식 <b>Root Motion Source</b>로 수평만 밀고(중력 유지), 소유 클라이언트도 동일한 소스를 양자화한 값으로 생성해 서버 소스와 매칭. 다른 클라이언트 화면(시뮬레이티드 프록시)은 해당 시간 동안 몽타주 루트모션을 무시해 서버 이동을 그대로 따라감.</li>
+  <li>다운 중 재피격 시 몽타주를 "누운 지점"으로 되감을 때, 섹션의 루트모션을 분석해 누운 지점을 계산·캐시하고 관성 블렌드(Inertialization)로 전환해 포즈가 끊기지 않게 처리.</li>
+</ul>
+</div>
+<div class="codebox"><div class="ct"><b>코드 2. 다운 상태 밀림 — 서버와 소유 클라이언트가 같은 Root Motion Source를 만든다</b><span>구조 설명용 예시 코드</span></div><pre><span class="k">void</span> ApplyKnockdownPush(ACharacter* Character, <span class="k">const</span> FVector&amp; Velocity, <span class="k">float</span> Duration)
+{
+    UCharacterMovementComponent* Move = Character-&gt;GetCharacterMovement();
+    Move-&gt;RemoveRootMotionSource(PushSourceName);           <span class="c">// 연속 피격 : 이전 밀기를 끊고 새 방향으로</span>
+
+    <span class="c">// Override : 이 소스가 도는 동안 수평 속도를 이 값으로 덮어쓴다 (지면 마찰·제동 계산을 건너뜀)</span>
+    <span class="c">// IgnoreZAccumulate : Z는 건드리지 않아 중력·낙하는 그대로</span>
+    TSharedPtr&lt;FRootMotionSource_ConstantForce&gt; Push = MakeShared&lt;FRootMotionSource_ConstantForce&gt;();
+    Push-&gt;InstanceName   = PushSourceName;
+    Push-&gt;AccumulateMode = ERootMotionAccumulateMode::Override;
+    Push-&gt;Force          = FVector(Velocity.X, Velocity.Y, 0.f);
+    Push-&gt;Duration       = Duration;
+    Push-&gt;Settings.SetFlag(ERootMotionSourceSettingsFlags::IgnoreZAccumulate);
+    Move-&gt;ApplyRootMotionSource(Push);
+}
+
+<span class="c">// 서버 : 원격 플레이어라면 소유 클라이언트도 같은 소스를 만들어야 위치 보정으로 튀지 않는다</span>
+<span class="k">if</span> (Target-&gt;IsPlayerControlled() &amp;&amp; !Target-&gt;IsLocallyControlled())
+{
+    Target-&gt;Client_ApplyKnockdownPush(QuantizedVelocity, Duration);
+}</pre></div>
+<div>
+<h3>3-3. 시각 · 연출</h3>
+<ul>
+  <li><b>타격감</b> : 스킬 테이블 값 기반 히트스톱(배율·상한·스윙당 1회), 방향별 피격 리액션, 약점 판정, 표면 타입별 임팩트 이펙트.</li>
+  <li><b>투사체 박힘</b> : 캐릭터는 맞은 표면에서 본 방향으로 파고드는 깊이를 몬스터·플레이어별로 조절하고, 환경은 진행 방향으로 박아 넣음. 임팩트 연출은 서버가 위치·노멀·표면 타입만 보내고 각 머신이 생성하며 데디케이티드 서버는 생략.</li>
+  <li><b>카메라</b> : 락온 카메라, 활 조준 2단계 줌(차지 완료 시점에 맞춘 블렌드), 조준 진입 시 락온 자동 해제.</li>
+</ul>
+</div>
+</section>
+<section id="s8">
+<h2><span class="no">4</span>콤보</h2>
+<div class="glance"><div class="g1"><b>문제</b>지연과 프레임 차이로 입력이 씹히고, 콤보마다 코드가 필요하다</div><div class="g2"><b>방법</b>StateTree가 순서를 정하고 스텝마다 독립 어빌리티, 입력 버퍼링</div><div class="g3"><b>결과</b>새 콤보를 코드 수정 없이 에셋으로 제작</div></div>
+<div class="fig"><div class="cap">그림 6. 콤보의 다음 타격이 나가기까지 <span>— 스텝 하나하나가 독립된 어빌리티이고, 순서는 StateTree가 정한다</span></div><svg viewBox="0 0 680 104" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="6" width="99" height="50.3" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="57.5" y="21.5" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="700" >공격 입력</text><text x="57.5" y="34.6" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >콤보 진행 중</text><text x="57.5" y="47.7" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >다음 입력 도착</text><circle cx="8" cy="6" r="8" fill="#191F28"/><text x="8" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >1</text><line x1="109" y1="31.165" x2="113" y2="31.165" stroke="#191F28" stroke-width="1.5"/><polygon points="120,31.165 112,27.165 112,35.165" fill="#191F28"/><rect x="121" y="6" width="99" height="50.3" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="170.5" y="21.5" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="700" >콤보 윈도우 확인</text><text x="170.5" y="34.6" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >아직 안 열렸으면</text><text x="170.5" y="47.7" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >잠깐 보관 후 재시도</text><circle cx="121" cy="6" r="8" fill="#191F28"/><text x="121" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >2</text><line x1="222" y1="31.165" x2="226" y2="31.165" stroke="#191F28" stroke-width="1.5"/><polygon points="233,31.165 225,27.165 225,35.165" fill="#191F28"/><rect x="234" y="6" width="99" height="50.3" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="283.5" y="21.5" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="700" >스태미나 확인</text><text x="283.5" y="34.6" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >바닥나면 중단하고</text><text x="283.5" y="47.7" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >HUD에 알림</text><circle cx="234" cy="6" r="8" fill="#191F28"/><text x="234" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><line x1="335" y1="31.165" x2="339" y2="31.165" stroke="#191F28" stroke-width="1.5"/><polygon points="346,31.165 338,27.165 338,35.165" fill="#191F28"/><rect x="347" y="6" width="99" height="50.3" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="396.5" y="21.5" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="700" >서버에 전달</text><text x="396.5" y="34.6" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >클라가 먼저 진행</text><text x="396.5" y="47.7" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >RPC로 같은 이벤트</text><circle cx="347" cy="6" r="8" fill="#191F28"/><text x="347" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><line x1="448" y1="31.165" x2="452" y2="31.165" stroke="#191F28" stroke-width="1.5"/><polygon points="459,31.165 451,27.165 451,35.165" fill="#191F28"/><rect x="460" y="6" width="99" height="50.3" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="509.5" y="21.5" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="700" >StateTree 전이</text><text x="509.5" y="34.6" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >입력 이벤트로</text><text x="509.5" y="47.7" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >다음 스텝 결정</text><circle cx="460" cy="6" r="8" fill="#191F28"/><text x="460" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >5</text><line x1="561" y1="31.165" x2="565" y2="31.165" stroke="#191F28" stroke-width="1.5"/><polygon points="572,31.165 564,27.165 564,35.165" fill="#191F28"/><rect x="573" y="6" width="99" height="50.3" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="622.5" y="21.5" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="700" >스텝 어빌리티 실행</text><text x="622.5" y="34.6" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >테이블 비용 판정</text><text x="622.5" y="47.7" font-size="9.5" text-anchor="middle" fill="#191F28" font-weight="400" >몽타주·판정 시작</text><circle cx="573" cy="6" r="8" fill="#191F28"/><text x="573" y="9.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >6</text><rect x="8" y="64.33" width="664" height="34" rx="4" fill="#F4F5F7" stroke="#C9CED6" stroke-dasharray="5 3"/><text x="16" y="78.3" font-size="9.6" text-anchor="start" fill="#3F4650" font-weight="700" >스텝 실행이 실패한 경우 (비용 부족, 태그 차단 등)</text><text x="16" y="91.3" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >StateTree는 끝나지 않는 스텝을 기다리며 멈춘다 → 실패를 감지해 다음 틱에 콤보를 종료 (같은 콜스택에서 끝내면 트리 재진입)</text></svg></div>
+
+<ul>
+  <li><b>구조</b> : 콤보 하나를 StateTree 에셋 하나로 표현 — 상태가 스텝, 전이 조건이 입력 이벤트. 콤보 어빌리티는 부여될 때 스텝 어빌리티들을 함께 부여하고 회수할 때 같이 회수. 스텝이 각자 독립된 어빌리티라 비용·쿨타임·판정·몽타주를 스텝별로 가짐.</li>
+  <li><b>입력 버퍼링</b> : 콤보 윈도우가 열리기 직전에 들어온 입력을 버리지 않고 잠깐 보관했다가 윈도우가 열리면 실행 → 네트워크 지연이나 프레임 차이로 입력이 씹히는 문제 해결.</li>
+  <li><b>동기화</b> : 소유 클라이언트가 먼저 다음 스텝으로 넘어가고 같은 이벤트를 서버 RPC로 전달. 콤보 카운트는 복제하고, 윈도우 상태는 소유자가 이미 예측했으므로 소유자를 제외하고 복제.</li>
+  <li><b>자원 처리</b> : 진행 중 스태미나가 바닥나면 다음 스텝으로 넘기지 않고 HUD 알림을 직접 발행(활성화 실패 경로가 아니라 엔진 알림이 오지 않기 때문). 정확한 비용 판정은 스텝 어빌리티가 스킬 테이블 값으로 수행.</li>
+  <li><b>끊김 처리</b> : 스텝 활성화 실패, 타임아웃, 사망을 각각 감지해 콤보를 정리. 스킬 콤보의 첫 스텝이 공격을 내기 전에 끊기면 쿨타임을 환불.</li>
+  <li><b>제작</b> : 새 콤보는 StateTree 에셋과 몽타주 노티파이만으로 구성하고 코드는 수정하지 않음.</li>
+</ul>
+
+<div class="codebox"><div class="ct"><b>코드 3. 콤보 입력 버퍼링과 진행</b><span>구조 설명용 예시 코드</span></div><pre><span class="k">void</span> UGA_Combo::AdvanceCombo(<span class="k">const</span> FGameplayEventData&amp; Payload)
+{
+    <span class="k">if</span> (!InComboWindow())
+    {
+        BufferInput(Payload, InputBufferTime);    <span class="c">// 윈도우가 아직 안 열렸다 : 버리지 않고 잠깐 보관했다가 재시도</span>
+        <span class="k">return</span>;
+    }
+    <span class="k">if</span> (HasChangedState()) { <span class="k">return</span>; }            <span class="c">// 이미 다음 스텝으로 넘어갔으면 중복 진행 방지</span>
+
+    <span class="k">if</span> (GetStamina() &lt; MinStaminaToContinue)
+    {
+        NotifyResourceShortage();                 <span class="c">// 활성화 실패 경로가 아니라 엔진 알림이 오지 않으므로 직접 알린다</span>
+        <span class="k">return</span>;
+    }
+    <span class="k">if</span> (IsLocallyControlled() &amp;&amp; !HasAuthority())
+    {
+        Server_AdvanceCombo(Payload);             <span class="c">// 클라이언트가 먼저 진행하고, 서버에 같은 이벤트를 보낸다</span>
+    }
+    ComboManager-&gt;AdvanceCombo(ToComboEvent(Payload));   <span class="c">// StateTree에 이벤트 전달 → 다음 스텝으로 전이</span>
+}</pre></div>
+</section>
+<section id="s9">
+<h2><span class="no">5</span>스킬 · 전투 시스템</h2>
+<div class="glance"><div class="g1"><b>문제</b>여러 단계 패턴은 RPC가 단계 수만큼 늘고 장판과 판정이 어긋난다</div><div class="g2"><b>방법</b>서버는 입력값만 한 번 보내고 클라이언트가 같은 함수로 계산</div><div class="g3"><b>결과</b>패턴당 RPC 1개, 보이는 장판이 곧 판정 범위</div></div>
+<div>
+<h3>5-1. 회피 · 이동 상태 동기화</h3>
+<div class="fig"><div class="cap">그림 7. 회피 동기화 <span>— 방향은 입력을 가진 쪽이 정하고 서버는 검증만 한다</span></div><svg viewBox="0 0 680 212" width="100%" xmlns="http://www.w3.org/2000/svg"><line x1="185" y1="22" x2="185" y2="188.07" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="90" y="0" width="190" height="22" rx="4" fill="#FF7A2F"/><text x="185" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >소유 클라이언트</text><line x1="495" y1="22" x2="495" y2="188.07" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="400" y="0" width="190" height="22" rx="4" fill="#2F6BFF"/><text x="495" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >데디케이티드 서버</text><rect x="50.0" y="30" width="270" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="185" y="46.3" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >입력 방향 확정, 방향별 몽타주 선택</text><text x="185" y="60.5" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >입력을 가진 쪽에서만 알 수 있는 값</text><circle cx="50.0" cy="30" r="8" fill="#191F28"/><text x="50.0" y="33.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >1</text><line x1="189" y1="91.428" x2="484" y2="91.428" stroke="#5A6270" stroke-width="1.6"/><polygon points="491,91.428 482,86.928 482,95.928" fill="#5A6270"/><text x="340.0" y="85.4" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >GAS TargetData : 방향 + 예측 키</text><circle cx="201" cy="91.428" r="8" fill="#5A6270"/><text x="201" y="95.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >2</text><rect x="50.0" y="101.428" width="270" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="185" y="117.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >응답을 기다리지 않고 회피 시작</text><text x="185" y="131.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >예측 실행</text><circle cx="50.0" cy="101.428" r="8" fill="#191F28"/><text x="50.0" y="105.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><rect x="360.0" y="101.428" width="270" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="495" y="117.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >수신 값 검증 후 같은 값으로 시작</text><text x="495" y="131.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >단위 벡터 정규화, 인덱스 범위 검사</text><circle cx="360.0" cy="101.428" r="8" fill="#191F28"/><text x="360.0" y="105.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><rect x="50.0" y="152.856" width="270" height="25.2" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="185" y="169.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >종료 속도를 같은 상수로 계산</text><circle cx="50.0" cy="152.856" r="8" fill="#191F28"/><text x="50.0" y="156.456" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><rect x="360.0" y="152.856" width="270" height="25.2" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="495" y="169.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >종료 속도를 같은 상수로 계산</text><circle cx="360.0" cy="152.856" r="8" fill="#191F28"/><text x="360.0" y="156.456" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><text x="8" y="204.1" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >서버가 지연된 자기 가속도로 방향을 다시 계산하지 않으므로, 시작과 종료 시점에 위치 보정이 생기지 않습니다.</text></svg></div>
+<ul>
+  <li><b>회피</b> : 방향과 몽타주를 입력을 가진 쪽(로컬)에서 확정해 GAS TargetData로 서버에 전송하고, 서버는 단위 벡터·인덱스 범위를 검증한 뒤 같은 값으로 시작. 종료 속도를 양쪽이 같은 상수로 계산하도록 바꿔 시작·종료 시점의 보정을 제거.</li>
+  <li><b>로코모션</b> : 회전 모드·보행 상태 등은 소유 클라이언트가 즉시 예측 적용하고 나머지 클라이언트에만 복제(<code>COND_SkipOwner</code>). 유실되면 서버와 영구히 어긋나는 값은 Reliable RPC로 유지.</li>
+  <li><b>전송량 절감</b> : 걸을 때마다 전 클라이언트로 전송되던 복제 루즈 태그(Idle/Start/Stop 등 애니메이션 상태)를 각 머신의 로컬 태그로 전환. 출발·정지 판정은 Unreliable RPC 대신 서버가 이동 데이터의 가속으로 직접 판정해 복제.</li>
+  <li><b>원거리(활 차지)</b> : 서버 타이머가 RPC 지연과 서버 틱만큼 늦게 시작되는 점을 허용 오차로 흡수해, 클라이언트에서 완충된 발사가 서버에서 거부되지 않게 처리.</li>
+</ul>
+</div>
+<div class="codebox"><div class="ct"><b>코드 4. 회피 — 입력을 가진 쪽이 방향을 정하고 TargetData로 서버에 전달</b><span>구조 설명용 예시 코드</span></div><pre><span class="c">// 클라이언트 : 방향을 확정해 예측 키와 함께 서버로 보내고, 응답을 기다리지 않고 바로 시작한다</span>
+FScopedPredictionWindow Prediction(ASC, <span class="k">true</span>);
+<span class="k">if</span> (IsPredictingClient())
+{
+    FEvadeTargetData* Data = <span class="k">new</span> FEvadeTargetData();
+    Data-&gt;Direction = WorldDirection;
+    ASC-&gt;CallServerSetReplicatedTargetData(Handle, PredictionKey, FGameplayAbilityTargetDataHandle(Data),
+                                           FGameplayTag(), ASC-&gt;ScopedPredictionKey);
+}
+StartEvade();
+
+<span class="c">// 서버 : 자기 가속도(지연된 값)로 다시 계산하지 않고, 받은 값을 검증해 같은 값으로 시작한다</span>
+<span class="k">void</span> UGA_Evade::OnTargetDataReceived(<span class="k">const</span> FGameplayAbilityTargetDataHandle&amp; InData, FGameplayTag)
+{
+    <span class="k">const</span> FGameplayAbilityTargetDataHandle Local = InData;     <span class="c">// Consume 시 캐시 원본이 비워지므로 먼저 복사</span>
+    ASC-&gt;ConsumeClientReplicatedTargetData(Handle, PredictionKey);
+
+    <span class="k">const</span> FEvadeTargetData* Data = GetEvadeData(Local);
+    <span class="k">if</span> (!Data) { CancelAbility(); <span class="k">return</span>; }                    <span class="c">// 타입 불일치 등 비정상 데이터</span>
+    WorldDirection = FVector(Data-&gt;Direction).GetSafeNormal2D();   <span class="c">// 검증 : 수평 단위 벡터로 정규화</span>
+    StartEvade();
+}</pre></div>
+<h3>5-2. 보스 패턴 · 예고 장판 — 네트워크 비용과 판정 일치</h3>
+<div>
+<ul>
+  <li><b>문제</b> : 메테오·지진파처럼 여러 단계로 터지는 패턴은 단계마다 장판·이펙트 큐를 보내면 RPC가 단계 수만큼 늘어나고, 장판 크기를 따로 입력하면 보이는 장판과 실제 판정이 어긋남.</li>
+  <li><b>패턴당 RPC 1개</b> : 서버는 장판을 계산할 수 있는 입력값(시작점, 방향 등 패턴 데이터)만 한 번 보내고, 클라이언트가 <b>서버 판정과 같은 함수·같은 바닥 트레이스</b>로 단계별 위치·반경·예고 시간을 직접 계산. 단계 수와 무관하게 전송량이 거의 고정.</li>
+  <li><b>장판 = 판정</b> : 장판 모양(최대 반경, 시작 반경, 확장 시간)을 판정 로직에서 가져오도록 구조화. 확장형 충격파는 장판의 링과 판정 반경이 같은 식으로 커져 링 위치가 곧 피해 경계.</li>
+  <li><b>선행 장판과 취소</b> : 판정 노티파이보다 먼저 장판을 깔고, 보스 경직·캔슬로 판정이 나가지 않으면 장판 ID로 클라이언트 장판을 취소. 취소는 패턴과 같은 Reliable 채널로 보내 순서 역전과 유실을 방지.</li>
+  <li><b>틱 없는 진행도</b> : 장판이 차오르는 진행도를 머티리얼에서 월드 시간 기준으로 계산해 장판 개수가 늘어도 게임 스레드 비용이 늘지 않음.</li>
+  <li><b>직렬화 최적화</b> : 범위 큐 데이터를 GameplayEffectContext에 추가하되, 해당 데이터가 있을 때만 직렬화하고 일반 GE는 1비트만 늘어나도록 <code>NetSerialize</code> 작성.</li>
+  <li><b>구조</b> : 판정 로직(구체 폭발, 라인, 빔, 확장 충격파)과 액션 로직(즉발, 순차 메테오, 지진파)을 데이터 에셋에서 조합하는 모듈 구조. 구버전 에셋은 커스텀 버전으로 판별해 로드 시 자동 마이그레이션.</li>
+</ul>
+</div>
+<div class="fig"><div class="cap">그림 8. 여러 단계로 터지는 보스 패턴(지진파)의 동기화 <span>— 서버는 "계산에 필요한 값"만 한 번 보내고, 장판은 각 클라이언트가 그린다</span></div><svg viewBox="0 0 680 328" width="100%" xmlns="http://www.w3.org/2000/svg"><line x1="185" y1="22" x2="185" y2="216.498" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="90" y="0" width="190" height="22" rx="4" fill="#2F6BFF"/><text x="185" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >데디케이티드 서버</text><line x1="495" y1="22" x2="495" y2="216.498" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="3 4"/><rect x="400" y="0" width="190" height="22" rx="4" fill="#8A909A"/><text x="495" y="15.0" font-size="10.8" text-anchor="middle" fill="#fff" font-weight="700" >모든 클라이언트</text><rect x="50.0" y="30" width="270" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="185" y="46.3" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >장판 표시 시점 : 경로 확정</text><text x="185" y="60.5" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >시작점·방향 고정, 장판 ID 발급</text><circle cx="50.0" cy="30" r="8" fill="#191F28"/><text x="50.0" y="33.6" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >1</text><line x1="189" y1="91.428" x2="484" y2="91.428" stroke="#5A6270" stroke-width="1.6"/><polygon points="491,91.428 482,86.928 482,95.928" fill="#5A6270"/><text x="340.0" y="85.4" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >Multicast 1회 : 시작점, 방향, 장판 ID</text><circle cx="201" cy="91.428" r="8" fill="#5A6270"/><text x="201" y="95.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >2</text><rect x="360.0" y="101.428" width="270" height="53.6" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="495" y="117.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >서버와 같은 함수로 전 단계를 직접 계산</text><text x="495" y="131.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >단계별 위치·반경·터지는 시각 → 장판 표시</text><text x="495" y="146.2" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >진행도는 머티리얼이 시간으로 계산 (틱 없음)</text><circle cx="360.0" cy="101.428" r="8" fill="#191F28"/><text x="360.0" y="105.02799999999999" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >3</text><rect x="50.0" y="109.428" width="270" height="25.2" rx="4" fill="#F7F8F9" stroke="#CDD2D9" stroke-width="1.1" stroke-dasharray="4 3"/><text x="185" y="125.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >판정 시점까지 대기 (추가 전송 없음)</text><rect x="50.0" y="167.07" width="270" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="185" y="183.4" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >단계별 범위 판정 → 데미지</text><text x="185" y="197.6" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >i번째 단계는 i × 간격 시점에 판정</text><circle cx="50.0" cy="167.07" r="8" fill="#191F28"/><text x="50.0" y="170.67" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><rect x="360.0" y="167.07" width="270" height="39.4" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="495" y="183.4" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >장판이 다 차는 순간 = 서버 판정 순간</text><text x="495" y="197.6" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >같은 입력·같은 함수라 위치와 시각이 일치</text><circle cx="360.0" cy="167.07" r="8" fill="#191F28"/><text x="360.0" y="170.67" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" >4</text><rect x="6" y="220.498" width="668" height="62" rx="5" fill="#F4F5F7" stroke="#C9CED6" stroke-dasharray="5 3"/><text x="14" y="233.5" font-size="9.5" text-anchor="start" fill="#3F4650" font-weight="700" >판정이 취소되는 경우 (보스 경직 · 캔슬)</text><rect x="85.0" y="240.498" width="200" height="25.2" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="185" y="256.8" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >판정 취소</text><rect x="395.0" y="240.498" width="200" height="25.2" rx="4" fill="#ffffff" stroke="#D1D6DB" stroke-width="1.1"/><text x="495" y="256.8" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >해당 ID의 장판 제거</text><line x1="289" y1="266.498" x2="384" y2="266.498" stroke="#5A6270" stroke-width="1.6"/><polygon points="391,266.498 382,261.998 382,270.998" fill="#5A6270"/><text x="340.0" y="260.5" font-size="9.8" text-anchor="middle" fill="#3F4650" font-weight="500" >취소 : 장판 ID</text><rect x="6" y="290.498" width="668" height="34" rx="4" fill="#F4F5F7"/><text x="16" y="304.5" font-size="9.8" text-anchor="start" fill="#191F28" font-weight="700" >전송량 비교</text><text x="100" y="304.5" font-size="9.8" text-anchor="start" fill="#6A707B" font-weight="400" >단계마다 장판·이펙트를 따로 보내는 방식 : 단계가 N개면 전송도 N에 비례</text><text x="100" y="317.5" font-size="9.8" text-anchor="start" fill="#191F28" font-weight="700" >이 구조 : 단계 수와 무관하게 패턴당 1회</text></svg></div>
+<div class="codebox"><div class="ct"><b>코드 5. 추가 데이터 직렬화 — 일반 GE는 1비트만 늘어난다</b><span>구조 설명용 예시 코드</span></div><pre><span class="k">bool</span> FCombatEffectContext::NetSerialize(FArchive&amp; Ar, UPackageMap* Map, <span class="k">bool</span>&amp; bOutSuccess)
+{
+    FGameplayEffectContext::NetSerialize(Ar, Map, bOutSuccess);
+
+    <span class="c">// 컨텍스트 핸들은 수신 측에서 항상 프로젝트 기본 타입으로 생성된다.</span>
+    <span class="c">// 하위 타입을 보내면 비트 배치가 달라지므로, 추가 데이터는 이 구조체의 선택 필드로 둔다.</span>
+    <span class="k">uint8</span> bHasExtra = bHasAreaData ? 1 : 0;
+    Ar.SerializeBits(&amp;bHasExtra, 1);
+    <span class="k">if</span> (Ar.IsLoading()) { bHasAreaData = (bHasExtra != 0); }
+    <span class="k">if</span> (bHasAreaData)   { AreaData.Serialize(Ar, Map); }       <span class="c">// 데이터가 있을 때만 전송</span>
+    <span class="k">return</span> <span class="k">true</span>;
+}</pre></div>
+<h3>5-3. 그 밖의 전투 시스템</h3>
+<div class="tw"><table>
+  <tr><th style="width:92px">영역</th><th>구현 내용</th></tr>
+  <tr><td><b>비용 · 쿨타임</b></td><td>스킬별 비용과 쿨타임을 스킬 테이블에서 읽어 공용 GE 하나에 SetByCaller 지속 시간과 고유 태그로 적용 → 스킬마다 GE 에셋을 만들지 않고, 예측 클라이언트도 같은 테이블 값으로 같은 쿨타임을 적용. 공격이 나가기 전에 피격·경직으로 끊기면 쿨타임을 서버 권위로 환불.</td></tr>
+  <tr><td><b>AttributeSet</b></td><td>도메인별로 Set을 분리(Health, Combat, Status, Damage, Aggro, Movement, Monster, Shield)하고 유형별로 필요한 Set만 등록 — 플레이어 6개, 몬스터 3개. 몬스터는 플레이어 전용 스탯을 복제 대상에 두지 않음.</td></tr>
+  <tr><td><b>애니메이션 선택</b></td><td>피격 리액션(방향·다운 여부), 방향별 회피, 무기별 애니메이션 선택 규칙을 Provider로 분리해 설계·구현 → 어빌리티 코드 수정 없이 선택 규칙 교체.</td></tr>
+  <tr><td><b>사망</b></td><td>결정타 방향을 활성화 시점에 캡처해 래그돌 임펄스에 반영. 다운 중 사망은 사망 몽타주를 생략하고 바로 래그돌 전환. 래그돌 전환은 아바타 액터의 Multicast로 전 클라이언트에 전달.</td></tr>
+  <tr><td><b>타겟락</b></td><td>Targeting System으로 타깃을 비동기 수집. 판정용 효과는 서버 전용, 레티클 UI와 카메라는 로컬 전용으로 분리해 서버 응답을 기다리지 않고 즉시 반영. 거리 이탈·타깃 사망 시 자동 해제와 타깃 전환.</td></tr>
+  <tr><td><b>이동 · 기동 어빌리티</b></td><td>스프린트(방어·조준과의 상호 배제, 종료 경로 통일), 타깃 돌진·도약(예고 장판이 깔렸으면 그때 고정한 착지 지점으로 이동해 장판 = 착지 = 피해 위치), 공중 도약, 락온·입력·AI 상황별 회전 어빌리티.</td></tr>
+  <tr><td><b>원거리 · 지원 어빌리티</b></td><td>활 조준·차지·발사(카메라 시점 기준 조준점 계산, 차지량 반영), 부채꼴 다중 발사, 회복 포션, 범위 지속 회복 오라, 방패 계열 스킬, 무기 상태 자동 전환(조준 시 활, 전투 시 근접 무기).</td></tr>
+</table></div>
+</section>
+<section id="s10">
+<h2><span class="no">6</span>GAS 활용 — 구성 요소별 숙련도</h2>
+<div class="glance"><div class="g1"><b>문제</b>예측과 서버 적용이 서로 다른 값을 쓰면 결과가 어긋난다</div><div class="g2"><b>방법</b>실행 정책을 구분하고 비용은 스킬 테이블 값으로 계산</div><div class="g3"><b>결과</b>클라이언트 예측과 서버 결과가 일치</div></div>
+<p class="note">프로젝트의 전투·이동 로직은 전부 GAS 위에서 동작합니다. 규모: C++ 어빌리티 클래스 55개, AttributeSet 9개, ExecutionCalculation 10개, 네이티브 GameplayTag 220여 개(Lyra 기본 제공분 포함).</p>
+<div class="tw"><table>
+  <tr><th style="width:100px">구성 요소</th><th>활용 내용</th></tr>
+  <tr><td><b>어빌리티 실행 정책</b></td><td>입력 반응이 중요한 공격·회피·발사·포션은 <code>LocalPredicted</code>, 서버만 아는 값으로 결정되는 피격 리액션과 무기 상태 전환은 <code>ServerInitiated</code>로 구분. 인스턴스 정책은 <code>InstancedPerActor</code>를 기본으로 하고, 인스턴스 재사용으로 이전 활성화의 값과 델리게이트가 남는 문제를 활성화·종료 시점의 초기화와 핸들 해제로 관리.</td></tr>
+  <tr><td><b>예측 · TargetData</b></td><td>회피 방향처럼 입력을 가진 쪽만 알 수 있는 값은 예측 키와 함께 TargetData로 서버에 전달. 활성화 RPC보다 TargetData가 먼저 도착해 캐시된 경우, 소비 시 원본이 비워지는 점까지 처리. 서버는 수신 값을 검증한 뒤 같은 값으로 실행.</td></tr>
+  <tr><td><b>비용 · 쿨타임 확장</b></td><td><code>CheckCost</code>, <code>ApplyCost</code>, <code>ApplyCooldown</code>을 재정의. 비용은 커스텀 Calculation에서 "이 GE를 만든 어빌리티의 스킬 테이블 값"으로 계산 — 공유 비용 어트리뷰트는 직전 스킬 값이 남고 클라이언트 복제가 늦어, 예측 판정과 서버 적용이 어긋났기 때문. 쿨타임은 공용 GE 1개에 SetByCaller 시간과 스펙별 동적 태그를 부여.</td></tr>
+  <tr><td><b>GameplayEffect</b></td><td>Instant·Duration·Infinite·주기 효과를 용도별로 사용. 피해·회복·FP·스태미나·장비 보정은 ExecutionCalculation으로 계산. 다운·가드 브레이크 같은 상태는 "SetByCaller 시간 + 동적 태그" GE로 표현해 서버가 만료를 관리하고 태그만 클라이언트로 복제 — 리액션이 비정상 종료돼도 상한 시간 뒤 자동 해제.</td></tr>
+  <tr><td><b>AttributeSet</b></td><td><code>PreGameplayEffectExecute</code>에서 가드 판정과 칩 데미지 계산, <code>PostGameplayEffectExecute</code>에서 체력 반영과 테이블 기반 파생 수치 재계산, <code>PreAttributeChange</code>에서 범위 제한. 소유자에게만 필요한 값은 OwnerOnly 조건으로 복제. 공격자 수치를 담는 Set과 피격 수치를 담는 Set을 분리.</td></tr>
+  <tr><td><b>AbilityTask</b></td><td>커스텀 태스크 7종 구현 — 몽타주 재생과 이벤트 동시 대기(루트모션 배율 적용), 매 프레임 틱, 락온 시선 보간(프레임레이트와 무관한 지수 보간), 공중 판정, 이동 입력 수집, 태그 제거 대기, 점프·착지 대기. 회전처럼 프레임 동기화가 필요한 로직은 타이머 대신 틱 태스크로 처리.</td></tr>
+  <tr><td><b>GameplayEvent</b></td><td>애니메이션 노티파이가 GameplayEvent를 보내 어빌리티를 구동 — 판정 구간 열기, 투사체 발사, 콤보 윈도우, 무기 교체 시점, UI 표시 시점. 어빌리티 외부 액터(전리품 상자)는 ASC의 이벤트 콜백에 직접 바인딩해 수신하고 처리 후 해제.</td></tr>
+  <tr><td><b>GameplayTag</b></td><td>태그 변화 이벤트에 바인딩해 상태에 반응(재생 중단, 가드 브레이크 추종). 이동 속도 상태는 서버와 클라이언트가 각자 붙이는 로컬 태그로 두어 같은 이동부터 같은 속도를 사용. 복제 루즈 태그는 개수가 아니라 유무만 전달되므로 포션 개수 등 수량은 PlayerState의 복제 변수로 관리.</td></tr>
+  <tr><td><b>GameplayCue</b></td><td>Static·Burst·Actor 노티파이를 용도별로 구현(예고 장판, 범위 이펙트, 피격, 락온 레티클). 큐 파라미터 규약을 EffectContext 확장 필드로 명문화. 패턴을 받은 클라이언트는 네트워크 없이 큐 매니저에 직접 전달해 로컬 재생.</td></tr>
+  <tr><td><b>이동 컴포넌트 연동</b></td><td>어빌리티가 속도·회전을 직접 바꾸면 이동 예측과 리플레이 밖의 변경이 되어 서버와 어긋남 → 도약, 히트스톱, 플레이어 회전은 CharacterMovement에 요청해 같은 이동(move)에서 실행. 시뮬레이티드 프록시는 어빌리티가 회전시키지 않음.</td></tr>
+  <tr><td><b>몽타주 복제</b></td><td>다른 클라이언트에 보여야 하는 몽타주는 ASC를 경유해 재생. 블렌드아웃 도중 다른 몽타주가 끼어들면 완료·중단 콜백이 모두 오지 않으므로, 블렌드아웃 시작 시점에 어빌리티를 종료해 멈춤을 방지.</td></tr>
+</table></div>
+<div class="fig"><div class="cap">그림 9. 스킬 비용의 예측과 적용 <span>— 클라이언트 판정과 서버 차감이 같은 값을 쓰게 한다</span></div><svg viewBox="0 0 680 185" width="100%" xmlns="http://www.w3.org/2000/svg"><text x="8" y="16.0" font-size="10.4" text-anchor="start" fill="#191F28" font-weight="700" >공유 어트리뷰트로 비용을 계산할 때</text><rect x="240.0" y="26" width="200" height="39.4" rx="4" fill="#F4F5F7" stroke="#8A909A" stroke-width="1.1"/><text x="340.0" y="42.3" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >공유 비용 어트리뷰트</text><text x="340.0" y="56.5" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >직전 스킬 값이 남고 복제가 늦음</text><rect x="20.0" y="26" width="200" height="39.4" rx="4" fill="#FFF1E8" stroke="#FF7A2F" stroke-width="1.1"/><text x="120" y="42.3" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >클라이언트 CheckCost</text><text x="120" y="56.5" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >예측 판정</text><rect x="460.0" y="26" width="200" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="560" y="42.3" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >서버 ApplyCost</text><text x="560" y="56.5" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >실제 차감</text><line x1="240.0" y1="45.714" x2="227" y2="45.714" stroke="#191F28" stroke-width="1.4"/><polygon points="220,45.714 228,41.714 228,49.714" fill="#191F28"/><line x1="440.0" y1="45.714" x2="453" y2="45.714" stroke="#191F28" stroke-width="1.4"/><polygon points="460,45.714 452,41.714 452,49.714" fill="#191F28"/><text x="340.0" y="81.4" font-size="9.5" text-anchor="middle" fill="#E5484D" font-weight="700" >클라이언트와 서버가 서로 다른 시점의 값을 읽어 예측과 적용이 어긋남</text><text x="8" y="107.4" font-size="10.4" text-anchor="start" fill="#191F28" font-weight="700" >어빌리티의 스킬 테이블 값으로 계산할 때</text><rect x="240.0" y="117.428" width="200" height="39.4" rx="4" fill="#F4F5F7" stroke="#8A909A" stroke-width="1.1"/><text x="340.0" y="133.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >스킬 테이블</text><text x="340.0" y="147.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >이 스킬의 비용</text><rect x="20.0" y="117.428" width="200" height="39.4" rx="4" fill="#FFF1E8" stroke="#FF7A2F" stroke-width="1.1"/><text x="120" y="133.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >클라이언트 CheckCost</text><text x="120" y="147.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >예측 판정</text><rect x="460.0" y="117.428" width="200" height="39.4" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="560" y="133.7" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="700" >서버 ApplyCost</text><text x="560" y="147.9" font-size="10.3" text-anchor="middle" fill="#191F28" font-weight="400" >실제 차감</text><line x1="240.0" y1="137.142" x2="227" y2="137.142" stroke="#191F28" stroke-width="1.4"/><polygon points="220,137.142 228,133.142 228,141.142" fill="#191F28"/><line x1="440.0" y1="137.142" x2="453" y2="137.142" stroke="#191F28" stroke-width="1.4"/><polygon points="460,137.142 452,133.142 452,141.142" fill="#191F28"/><text x="340.0" y="172.9" font-size="9.5" text-anchor="middle" fill="#2F6BFF" font-weight="700" >양쪽이 같은 테이블 값을 읽으므로 예측과 적용이 항상 일치</text></svg></div>
+<div class="codebox"><div class="ct"><b>코드 6. 스킬 비용 계산 — 예측(CheckCost)과 서버 적용(ApplyCost)이 항상 같은 값이 되게</b><span>구조 설명용 예시 코드</span></div><pre><span class="k">float</span> UCostCalculation::CalculateBaseMagnitude_Implementation(<span class="k">const</span> FGameplayEffectSpec&amp; Spec) <span class="k">const</span>
+{
+    <span class="c">// 비용은 "이 GE를 만든 어빌리티"의 스킬 테이블 값으로 정한다.</span>
+    <span class="c">// 공유 비용 어트리뷰트는 직전 스킬 값이 남고 클라이언트 복제가 늦어, 예측과 서버 적용이 어긋날 수 있다.</span>
+    <span class="c">// 테이블은 서버·클라이언트에 똑같이 있으므로 양쪽 값이 일치한다.</span>
+    <span class="k">if</span> (<span class="k">const</span> FSkillRow* Skill = FindSkillRowFromSpec(Spec))
+    {
+        <span class="k">return</span> -Skill-&gt;ResourceCost;
+    }
+    <span class="k">return</span> -GetCapturedCost(Spec);                              <span class="c">// 테이블을 쓰지 않는 어빌리티</span>
+}</pre></div>
+<div class="block">
+<h3>GAS 내부 동작에서 비롯된 문제와 대응</h3>
+<div class="tw"><table>
+  <tr><th style="width:46%">GAS의 동작</th><th>대응</th></tr>
+  <tr><td>GE 적용·복제 콜백 안에서 GE를 제거하거나 어빌리티를 끝내면 순회 중인 컨테이너를 건드리게 됨</td><td>콜백에서는 상태만 기록하고 종료 처리는 다음 틱으로 지연</td></tr>
+  <tr><td>Instant GE는 활성 목록에 남지 않아 반환 핸들이 항상 무효</td><td>핸들을 보관하던 배열이 몬스터 수명 동안 계속 커지던 누수를 제거</td></tr>
+  <tr><td>이벤트 처리는 트리거 실행 후 같은 이벤트를 일반 콜백으로 다시 전달</td><td>다운 상태를 만든 그 타격이 "다운 중 피격"으로 한 번 더 처리되지 않게 같은 프레임 이벤트를 걸러냄</td></tr>
+  <tr><td>재트리거 시 활성화 가능 검사가 기존 인스턴스 종료보다 먼저 수행됨</td><td>다운 중에는 활성화 검사에서 거부해, 재트리거로 리액션 몽타주가 다시 시작되지 않게 함</td></tr>
+  <tr><td><code>ApplyModToAttribute</code>는 PostGameplayEffectExecute를 거치지 않음</td><td>UI가 구독하는 변경 이벤트를 호스트에서 직접 발행</td></tr>
+  <tr><td>StateTree 진입 중 어빌리티 활성화가 실패하면 그 콜스택 안에서 트리를 멈출 때 재진입 발생</td><td>콤보 종료를 다음 틱으로 미뤄 재진입 방지</td></tr>
+</table></div>
+</div>
+</section>
+<section id="s11">
+<h2><span class="no">7</span>데디케이티드 서버 기준 전투 코드 구조</h2>
+<div class="glance"><div class="g1"><b>문제</b>서버에는 화면이 없고, 서버만 아는 값이 있다</div><div class="g2"><b>방법</b>기능마다 실행 위치와 전달 수단을 먼저 정하고 구현</div><div class="g3"><b>결과</b>판정은 일치하고 서버에는 연출 비용이 없다</div></div>
+<h3>전투 코드의 실행 위치 배치</h3>
+<p class="note">전투 기능을 만들 때 "어느 머신에서 무엇을 실행하고 무엇으로 전달할지"를 먼저 정했습니다. 기능별 배치는 다음과 같습니다.</p>
+<div class="tw"><table class="exec">
+  <tr><th style="width:84px">기능</th><th style="width:21%">소유 클라이언트</th><th style="width:22%">데디케이티드 서버</th><th style="width:20%">다른 클라이언트</th><th>전달 수단</th></tr>
+  <tr><td><b>근접 판정</b></td><td>로컬 트레이스로 히트스톱만 예측</td><td>판정, 데미지 적용</td><td>히트 이펙트 재생</td><td>판정 시작 RPC, 히트 Unreliable Multicast</td></tr>
+  <tr><td><b>히트스톱</b></td><td>즉시 정지</td><td>같은 이동에서 정지 (상한 검증)</td><td>복제된 몽타주 진행을 따라감</td><td>이동 RPC의 이동 데이터</td></tr>
+  <tr><td><b>데미지 · 체력</b></td><td>결과 표시</td><td>계산, 적용</td><td>결과 표시</td><td>어트리뷰트 복제</td></tr>
+  <tr><td><b>피격 · 넉백</b></td><td>서버와 같은 이동을 재현</td><td>리액션 결정, 실행</td><td>루트모션을 무시하고 서버 이동 추종</td><td>Client RPC, 몽타주 복제</td></tr>
+  <tr><td><b>회피</b></td><td>방향 확정 후 즉시 시작</td><td>값 검증 후 같은 값으로 시작</td><td>몽타주 복제로 재생</td><td>GAS TargetData</td></tr>
+  <tr><td><b>콤보</b></td><td>먼저 다음 스텝으로 진행</td><td>같은 이벤트로 진행</td><td>카운트·윈도우 복제 수신</td><td>Server RPC, 복제 변수</td></tr>
+  <tr><td><b>가드 브레이크</b></td><td>태그를 보고 경직 재생</td><td>판정, 상태 GE 적용</td><td>태그를 보고 경직 재생</td><td>복제 태그</td></tr>
+  <tr><td><b>비용 · 쿨타임</b></td><td>테이블 값으로 예측</td><td>권위 적용, 환불</td><td>해당 없음</td><td>GE 복제</td></tr>
+  <tr><td><b>보스 예고 장판</b></td><td>장판 계산, 표시</td><td>패턴 결정, 판정</td><td>장판 계산, 표시</td><td>Reliable Multicast 1회</td></tr>
+  <tr><td><b>타겟락</b></td><td>카메라·레티클 즉시 반영</td><td>판정용 효과 적용</td><td>해당 없음</td><td>어빌리티 활성화</td></tr>
+</table></div>
+<div class="block">
+<h3>전달 수단을 고르는 기준</h3>
+<div class="tw"><table>
+  <tr><th style="width:36%">데이터 성격</th><th style="width:26%">수단</th><th>이유</th></tr>
+  <tr><td>계속 유지되는 상태 (체력, 다운, 열린 상자)</td><td>복제 변수 · 복제 태그</td><td>늦게 접속하거나 시야에 다시 들어온 클라이언트도 현재 값을 받음</td></tr>
+  <tr><td>한 번 보이면 끝나는 연출 (히트 이펙트, 판정 시작)</td><td>Unreliable Multicast</td><td>유실돼도 게임 상태에 영향이 없고, 신뢰성 채널을 막지 않음</td></tr>
+  <tr><td>유실되면 서버와 영구히 어긋나는 값 (패턴 입력, 장판 취소)</td><td>Reliable RPC</td><td>순서와 도착 보장이 필요</td></tr>
+  <tr><td>소유자가 이미 예측한 값 (회전 모드, 콤보 윈도우)</td><td>소유자 제외 복제</td><td>늦게 도착한 서버 값이 예측을 되돌리지 않게 함</td></tr>
+  <tr><td>소유자만 필요한 값 (자기 캐릭터 수치)</td><td>소유자 한정 복제 · Client RPC</td><td>다른 클라이언트로 가는 전송량 절감</td></tr>
+</table></div>
+</div>
+<h3>데디케이티드 서버 특성별 대응</h3>
+
+<div class="tw"><table>
+  <tr><th style="width:25%">데디케이티드 서버의 특성</th><th>구현</th></tr>
+  <tr><td><b>렌더링이 없어 본이 갱신되지 않음</b></td><td>무기 소켓 기반 판정을 하는 캐릭터는 서버에서 포즈와 본을 항상 갱신하도록 전환(<code>AlwaysTickPoseAndRefreshBones</code>, 업데이트 레이트 최적화 해제)하고, 판정 컴포넌트가 애니메이션 갱신 뒤에 틱하도록 선행 관계를 지정. 기존 설정은 보관해 복구 가능하게 처리.</td></tr>
+  <tr><td><b>화면이 없으므로 연출은 비용만 발생</b></td><td>예고 장판 데칼, 범위 나이아가라 이펙트, 투사체 임팩트, 디졸브 등 순수 연출은 서버에서 생성하지 않고 넷 모드로 분기. 서버는 위치·노멀·표면 타입 같은 최소 입력만 보내고 각 클라이언트가 생성.</td></tr>
+  <tr><td><b>서버만 아는 값이 있음</b></td><td>밀림 거리 등 공격자 테이블 값은 클라이언트에 복제되지 않으므로, 피격 리액션은 서버 시작(ServerInitiated) 어빌리티로 두고 서버가 계산한 배율·속도를 소유 클라이언트에 RPC로 전달해 같은 이동을 수행.</td></tr>
+  <tr><td><b>호스트 유형마다 복제 경로가 다름</b></td><td>리슨 서버·스탠드얼론 호스트는 OnRep이 호출되지 않으므로 UI가 구독하는 변경 이벤트를 직접 브로드캐스트. 원격 클라이언트 캐릭터의 판정 구간은 클라이언트 RPC로만 열어, 서버 자체 노티파이와 겹쳐 피해가 두 번 들어가는 문제를 차단.</td></tr>
+  <tr><td><b>초기화 순서가 클라이언트와 다름</b></td><td>첫 복제가 BeginPlay보다 먼저 도착하거나 BeginPlay 시점에 컨트롤러가 없는 경우에 대비해, 초기화 시점과 빙의 변경 시점에 복제 값을 다시 적용.</td></tr>
+  <tr><td><b>서버 화면을 볼 수 없어 디버깅이 어려움</b></td><td>서버 월드의 디버그 드로잉은 클라이언트에 보이지 않으므로, 디버그 모드에서만 Multicast로 예상 경로를 보내 각 머신이 예상 경로와 실제 경로를 함께 그려 비교.</td></tr>
+</table></div>
+<div class="block">
+<h3>전리품 상자 상호작용 — Contextual Animation의 서버 권위 동기화</h3>
+<ul>
+  <li>캐릭터와 상자가 함께 재생하는 Contextual Animation을 Lyra 상호작용 시스템과 GAS 어빌리티로 통합.</li>
+  <li>상자의 점유자를 서버가 관리해 동시 사용을 차단하고, 진행 중인 씬이나 활성 상호작용 어빌리티가 있으면 중복 실행을 거부. 상호작용 가능 방향(정면 각도)도 서버에서 검증.</li>
+  <li>전리품 UI는 애니메이션의 특정 시점에 발생하는 GAS 이벤트를 서버가 수신해 소유 클라이언트에만 열도록 요청. 상자의 열림 상태는 복제 변수와 OnRep으로 전 클라이언트에 반영.</li>
+  <li>반복 구간이 있는 몽타주의 섹션 전환은 서버가 결정하고 Multicast로 캐릭터와 상자 양쪽에 동시에 적용해 클라이언트 간 진행 위치를 일치시킴.</li>
+</ul>
+</div>
+</section>
+<section id="s12">
+<h2><span class="no">8</span>엔진 레벨 문제 해결</h2>
+<div class="glance"><div class="g1"><b>문제</b>증상만으로는 원인을 알 수 없는 문제들</div><div class="g2"><b>방법</b>엔진 소스의 실제 동작을 추적해 원인을 확인</div><div class="g3"><b>결과</b>10건 해결, 원인을 코드 주석으로 남김</div></div>
+<p class="note">엔진 내부 동작에서 원인을 찾아 해결한 사례입니다.</p>
+<div class="tw"><table>
+  <tr><th style="width:23%">증상</th><th style="width:42%">원인 (엔진 동작)</th><th>해결</th></tr>
+  <tr><td>넉백이 적용되지 않음</td><td>몽타주 루트모션이 있으면 CharacterMovement가 <code>ApplyRootMotionToVelocity</code>에서 수평 속도를 루트모션 속도로 덮어써 Launch 속도가 무시됨</td><td>수평 이동은 루트모션 배율로, 수직만 Launch로 분리. 다운 중에는 Override Root Motion Source 사용</td></tr>
+  <tr><td>다운 상태에서 밀림이 진행되지 않음</td><td><code>MOVE_None</code>이면 <code>PerformMovement</code>가 조기 반환해 Root Motion Source도 진행되지 않음</td><td>적용 전 이동 모드 복구 (사망 처리로 잠근 경우는 제외)</td></tr>
+  <tr><td>다운 되감기 시 다른 클라이언트에서 포즈가 튐</td><td>몽타주 복제(<code>RepAnimMontageInfo</code>)의 위치 보정은 블렌드 없이 즉시 이동</td><td>Multicast로 같은 위치와 관성 블렌드를 먼저 적용해 엔진 보정이 다시 튀지 않게 함</td></tr>
+  <tr><td>범위 공격이 한 명만 맞음</td><td>채널 스윕은 첫 Block 히트에서 멈추고 Block을 하나만 반환 — 같은 팀 몬스터가 먼저 잡히면 팀 필터에 걸려 아무도 맞지 않음</td><td>Overlap 쿼리로 전환하고 결과를 HitResult로 복원</td></tr>
+  <tr><td>커스텀 GE 컨텍스트 전송 시 패킷 깨짐</td><td><code>FGameplayEffectContextHandle::NetSerialize</code>는 수신 측에서 항상 프로젝트 기본 컨텍스트 타입으로 생성 → 하위 타입을 보내면 비트 배치가 달라짐</td><td>하위 타입 대신 기본 컨텍스트에 1비트 플래그와 선택 필드로 추가</td></tr>
+  <tr><td>쿨타임이 영구히 남음</td><td>지속 시간 0 이하인 HasDuration GE는 만료 타이머가 등록되지 않음</td><td>0 이하는 쿨타임 없음으로 분기</td></tr>
+  <tr><td>다른 플레이어의 구르기가 계단식으로 끊김</td><td>시뮬레이티드 프록시의 Linear 스무딩은 속도 변화가 완만하다는 가정이라 급가속 루트모션에서 끊김</td><td>NetworkSmoothingMode를 Exponential로 전환</td></tr>
+  <tr><td>조준·해제 동작이 본인 화면에서만 보임</td><td><code>PlayAnimMontage</code>는 로컬 전용이라 복제되지 않음</td><td>ASC를 경유해 재생해 몽타주 복제 경로를 사용</td></tr>
+  <tr><td>다른 클라이언트에서 이동 애니메이션이 잘못 선택됨</td><td>첫 복제(OnRep)가 BeginPlay보다 먼저 도착해 참조 컴포넌트가 비어 있음</td><td>초기화 시점에 복제 값을 다시 적용</td></tr>
+  <tr><td>비용 부족 알림이 엉뚱한 상황에 표시됨</td><td>엔진이 비용 검사를 태그·입력 조건보다 먼저 수행해 실패 사유가 비용으로 남음</td><td>다른 차단 사유가 있으면 실제 사유로 교체</td></tr>
+</table></div>
+</section>
+<section id="s13">
+<h2><span class="no">9</span>구현 방식 · 파이프라인 · 유지보수</h2>
+<div class="glance"><div class="g1"><b>문제</b>밸런스 조정과 콘텐츠 추가마다 프로그래머가 필요하다</div><div class="g2"><b>방법</b>수치는 테이블, 로직은 에셋 조합, 저장할 때 설정 검증</div><div class="g3"><b>결과</b>기획이 코드 수정 없이 조정하고 제작</div></div>
+<h3>구현 원칙</h3>
+<ul>
+  <li><b>실행 위치를 먼저 정한다</b> : 새 기능은 판정·수치·상태(서버), 연출(각 머신), 입력 반응(소유 클라이언트 예측) 중 어디에 속하는지부터 나누고 구현을 시작.</li>
+  <li><b>예측은 "같은 입력, 같은 함수"</b> : 서버와 클라이언트가 각자 계산해 결과를 맞추려 하지 않고, 한쪽이 정한 값을 전달해 양쪽이 같은 코드를 실행 (회피 방향, 넉백 속도, 장판 경로).</li>
+  <li><b>이동은 이동 컴포넌트를 통해서만</b> : 어빌리티가 속도·회전을 직접 바꾸지 않고 요청만 해서, 이동 예측과 리플레이 안에서 처리되게 함.</li>
+  <li><b>수치는 코드 밖에 둔다</b> : 밸런스 값은 테이블과 데이터 에셋에서 읽고, 코드에는 계산 순서만 둠.</li>
+  <li><b>종료 경로를 하나로 모은다</b> : 어빌리티가 어떤 이유로 끝나든 한 곳에서 태그·타이머·델리게이트를 정리해 상태가 남지 않게 함.</li>
+  <li><b>비정상 종료에 대비한 상한</b> : 다운 최대 시간, 콤보 윈도우 폴백, 히트스톱 상한처럼 정상 종료 신호가 오지 않아도 풀리는 안전장치를 둠.</li>
+  <li><b>"왜"를 코드 옆에 남긴다</b> : 엔진 동작 근거와 과거 버그의 원인을 주석으로 기록해, 같은 문제를 다시 만들지 않게 함.</li>
+</ul>
+<div class="block">
+<h3>콘텐츠 제작 파이프라인</h3>
+<div class="tw"><table>
+  <tr><th style="width:24%">추가하려는 것</th><th>작업</th><th style="width:20%">코드 수정</th></tr>
+  <tr><td>스킬 수치 조정</td><td>스킬 테이블의 계수·비용·쿨타임·히트스톱·밀림 거리 수정</td><td>없음</td></tr>
+  <tr><td>새 콤보</td><td>StateTree 에셋과 몽타주 노티파이 구성</td><td>없음</td></tr>
+  <tr><td>새 보스 패턴</td><td>패턴 데이터 에셋에서 판정 로직과 액션 로직을 조합</td><td>새 로직 종류일 때만 클래스 1개</td></tr>
+  <tr><td>피격·회피 애니메이션</td><td>애니메이션 Provider 설정</td><td>없음</td></tr>
+  <tr><td>예고 장판 · 범위 이펙트</td><td>규약에 맞는 머티리얼·나이아가라 제작 (콘솔 명령으로 기본 에셋 자동 생성)</td><td>없음</td></tr>
+</table></div>
+</div>
+<h3>유지보수 · 검증</h3>
+<ul>
+  <li><b>에셋 검증</b> : 데이터 에셋 저장 시 설정 실수(장판과 판정 반경 불일치 등)를 경고로 알리고, 선택한 종류가 지원하지 않는 항목은 에디터에서 숨김.</li>
+  <li><b>구버전 에셋 마이그레이션</b> : 구조를 바꿀 때 커스텀 버전으로 구버전 에셋을 판별해 로드 시 자동 변환 → 기존 패턴을 다시 만들 필요 없음.</li>
+  <li><b>디버그 도구</b> : 콘솔 변수로 켜는 디버그 드로잉(판정 궤적, 다운 밀림의 예상 경로와 실제 경로), 데미지 로그 디버거, 서버·클라이언트를 구분한 로그. 배포 빌드에서는 컴파일에서 제외.</li>
+  <li><b>에디터 전용 모듈 분리</b> : 검증과 자동화 코드는 에디터 모듈에 두어 런타임 빌드에 포함되지 않게 함.</li>
+</ul>
+<h3>기획 · 아트 협업</h3>
+
+<div>
+<ul>
+  <li><b>기획 — 전투 스탯과 계산식 공동 설계</b> : 기획과 스탯 구조와 계산식을 협의해 정의하고 GAS로 구현.
+    <ul>
+      <li><b>스탯 구조</b> : 기본 스탯 5종(힘·민첩·체력·지능·정신)을 캐릭터 테이블의 레벨별 기본값과 장비 보정의 합으로 구성하고, 파생 수치(최대 FP·스태미나와 재생량, 공격력, 크리티컬 피해, 방어력, 공격 속도)를 직업별 계수 테이블로 계산.</li>
+      <li><b>피해 계산식</b> : 스킬 타수별 공격력 계수 → 크리티컬 → 피해 증폭 → 난수 편차 → 방어력 차감 → 거리·물리 재질 감쇠 순으로 적용하고 최소 피해를 보장. 계산은 서버에서만 수행.</li>
+      <li><b>조정 방식</b> : 스탯별 계수, 스킬별 타수 계수·비용·쿨타임·히트스톱 시간·밀림 거리를 모두 테이블로 노출해 기획이 코드 수정 없이 밸런스를 조정. 스탯·레벨·장비가 바뀌면 파생 수치를 다시 계산해 복제.</li>
+    </ul>
+  </li>
+</ul>
+<div class="fig"><div class="cap">그림 10. 기획 테이블 값이 전투 수치가 되는 과정 <span></span></div><svg viewBox="0 0 680 108" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="6" width="118" height="36" rx="4" fill="#fff" stroke="#D1D6DB"/><text x="67.0" y="21.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >캐릭터 테이블</text><text x="67.0" y="34.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >직업·레벨별 기본값</text><rect x="8" y="50" width="118" height="36" rx="4" fill="#fff" stroke="#D1D6DB"/><text x="67.0" y="65.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >장비 보정</text><text x="67.0" y="78.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >아이템 스탯 합산</text><line x1="128" y1="24" x2="146" y2="46" stroke="#191F28" stroke-width="1.5"/><line x1="128" y1="68" x2="146" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="158,46 149,41.5 149,50.5" fill="#191F28"/><text x="143" y="43.0" font-size="13" text-anchor="middle" fill="#191F28" font-weight="700" >+</text><rect x="160" y="9" width="102" height="74" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="211.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >기본 스탯 5종</text><text x="211.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >힘 · 민첩 · 체력</text><text x="211.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >지능 · 정신</text><line x1="264" y1="46" x2="271" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="278,46 270,42 270,50" fill="#191F28"/><rect x="278" y="9" width="118" height="74" rx="4" fill="#fff" stroke="#D1D6DB" stroke-width="1.1"/><text x="337.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >직업별 계수 테이블</text><text x="337.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >스탯마다 파생 수치에</text><text x="337.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >기여하는 계수</text><line x1="398" y1="46" x2="405" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="412,46 404,42 404,50" fill="#191F28"/><rect x="412" y="9" width="142" height="74" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="483.0" y="28.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >파생 수치</text><text x="483.0" y="42.3" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >최대 FP·스태미나, 재생량</text><text x="483.0" y="56.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >공격력, 크리티컬 피해</text><text x="483.0" y="69.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >방어력, 공격 속도</text><line x1="556" y1="46" x2="563" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="570,46 562,42 562,50" fill="#191F28"/><rect x="570" y="9" width="102" height="74" rx="4" fill="#fff" stroke="#D1D6DB" stroke-width="1.1"/><text x="621.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >사용처</text><text x="621.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >피해 계산 (그림 3)</text><text x="621.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >비용 판정, UI</text><text x="8" y="102.0" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >스탯·레벨·장비가 바뀔 때마다 서버가 파생 수치를 다시 계산해 복제합니다. 계수는 전부 테이블 값이라 기획이 직접 조정합니다.</text></svg></div>
+</div>
+</section>
+<section id="s14">
+<h2><span class="no">10</span>네트워크 · 서버 비용 절감</h2>
+<div class="glance"><div class="g1"><b>문제</b>기능이 늘수록 전송량과 틱 비용이 함께 늘어난다</div><div class="g2"><b>방법</b>RPC·복제·틱을 필요한 머신과 시점에만 둔다</div><div class="g3"><b>결과</b>전송량 7개, 서버 5개, 클라이언트 5개 항목 절감</div></div>
+<p class="note">전투 기능을 만들면서 전송량과 서버·클라이언트 비용을 줄인 항목을 모았습니다. 각 항목의 설계 배경은 해당 장에 있습니다.</p>
+<h3>10-1. 네트워크 전송량</h3>
+<div class="tw"><table>
+  <tr><th style="width:150px">항목</th><th style="width:34%">원래 방식의 비용</th><th>조치</th></tr>
+  <tr><td><b>여러 단계 보스 패턴</b></td><td>단계마다 장판·이펙트 큐를 보내 RPC가 단계 수에 비례</td><td>서버는 패턴 입력값(시작점, 방향, 장판 ID)만 Reliable Multicast 1회로 보내고, 클라이언트가 서버 판정과 같은 함수로 전 단계를 계산. 단계 수와 무관하게 패턴당 1회 (5-2장)</td></tr>
+  <tr><td><b>이동 애니메이션 상태</b></td><td>걸을 때마다 Idle/Start/Stop 등의 복제 루즈 태그가 전 클라이언트로 전송</td><td>각 머신이 직접 붙이는 로컬 태그로 전환. 출발·정지 판정은 소유 클라이언트의 Unreliable RPC를 없애고, 서버가 이동 데이터의 가속으로 직접 판정해 복제</td></tr>
+  <tr><td><b>히트스톱</b></td><td>전용 RPC를 두면 타격마다 RPC가 추가되고 이동과 순서가 어긋남</td><td>이미 매 프레임 가는 이동 RPC의 이동 데이터에 플래그와 지속 시간을 실어 추가 RPC 없이 전달 (3-1장)</td></tr>
+  <tr><td><b>조건부 복제</b></td><td>모든 값을 전 클라이언트에 복제</td><td>자기 캐릭터 수치처럼 소유자만 필요한 값은 <code>COND_OwnerOnly</code>, 회전 모드·콤보 윈도우처럼 소유자가 이미 예측한 값은 <code>COND_SkipOwner</code>. 몬스터는 플레이어 전용 스탯 Set을 등록하지 않음</td></tr>
+  <tr><td><b>RPC 페이로드</b></td><td>위치·방향을 FVector 그대로 전송</td><td>판정 시작 설정, 히트 위치·노멀, 회피 방향, 밀림 속도를 양자화 타입(<code>FVector_NetQuantize</code> 계열)으로 전송. 밀림은 서버와 클라이언트가 같은 양자화 값으로 Root Motion Source를 만들어 매칭에도 사용</td></tr>
+  <tr><td><b>GE 컨텍스트 확장</b></td><td>범위 큐 데이터를 넣으면 모든 GE의 직렬화 크기가 증가</td><td>해당 데이터가 있을 때만 직렬화. 일반 GE는 1비트만 증가 (5-2장 코드 5)</td></tr>
+  <tr><td><b>연출 전송</b></td><td>판정 시작·종료, 히트 이펙트를 RepNotify나 Reliable로 전송</td><td>유실돼도 게임 상태에 영향이 없는 연출은 Unreliable Multicast로 보내 신뢰성 채널을 막지 않음. 서버는 위치·노멀·표면 타입 같은 최소 입력만 보내고 이펙트는 각 클라이언트가 생성</td></tr>
+</table></div>
+<h3>10-2. 서버 비용 (데디케이티드 서버)</h3>
+<div class="tw"><table>
+  <tr><th style="width:150px">항목</th><th style="width:34%">원래 방식의 비용</th><th>조치</th></tr>
+  <tr><td><b>연출 생성</b></td><td>화면이 없는 서버에서도 데칼, 나이아가라, 임팩트, 디졸브를 생성</td><td>순수 연출은 넷 모드로 분기해 데디케이티드 서버에서 만들지 않음</td></tr>
+  <tr><td><b>본 갱신</b></td><td>무기 소켓 판정을 위해 모든 캐릭터의 포즈를 서버에서 항상 갱신</td><td>무기 소켓 기반 판정을 하는 캐릭터만 전환하고, 기존 설정을 보관해 복구할 수 있게 함 (7장)</td></tr>
+  <tr><td><b>이동 상태 컴포넌트 틱</b></td><td>모든 캐릭터·몬스터에서 매 프레임 틱</td><td>틱이 하는 일(시점 회전, 가속 판정)은 서버와 조종 중인 캐릭터에서만 필요하므로, 다른 클라이언트 화면의 캐릭터·몬스터(시뮬레이티드 프록시)는 틱을 끔. 빙의가 바뀌면 다시 판단</td></tr>
+  <tr><td><b>GE 핸들 누수</b></td><td>Instant GE는 활성 목록에 남지 않아 반환 핸들이 항상 무효인데, 이를 배열에 계속 보관해 몬스터 수명 동안 배열이 커짐</td><td>무효 핸들을 보관하지 않도록 수정해 누수 제거 (6장)</td></tr>
+  <tr><td><b>타깃 이동 갱신</b></td><td>0.01초 반복 타이머로 갱신해 한 프레임에 스윕 이동이 여러 번 실행</td><td>프레임당 한 번 갱신하는 틱 태스크로 교체</td></tr>
+</table></div>
+<h3>10-3. 클라이언트 비용</h3>
+<div class="tw"><table>
+  <tr><th style="width:150px">항목</th><th style="width:34%">원래 방식의 비용</th><th>조치</th></tr>
+  <tr><td><b>예고 장판</b></td><td>큐마다 액터를 스폰하고 진행도를 틱으로 갱신. 메테오처럼 여러 발이 같은 프레임에 오면 액터 수만큼 비용 발생</td><td>Static 큐 노티파이로 액터 없이 데칼 컴포넌트만 생성. 차오르는 진행도는 머티리얼이 월드 시간으로 계산해 장판 수가 늘어도 게임 스레드 비용이 늘지 않음</td></tr>
+  <tr><td><b>루트모션 분석</b></td><td>피격 때마다 몽타주 섹션의 루트모션 거리와 누운 지점을 다시 계산</td><td>몽타주·섹션별로 처음 한 번만 계산하고 캐시. 이후 비용은 맵 조회뿐</td></tr>
+  <tr><td><b>락온 레티클</b></td><td>대상을 따라가도록 매 프레임 위치 갱신</td><td>대상에 부착해 틱 없이 따라가게 하고, 태그가 사라지면 자동 제거</td></tr>
+  <tr><td><b>타깃 수집</b></td><td>락온 타깃 후보를 한 프레임에 동기 수집</td><td>Targeting System의 비동기 요청으로 수집</td></tr>
+  <tr><td><b>조준 트레이스</b></td><td>조준점 계산용 트레이스가 필요 이상으로 멀리 검사</td><td>검사 거리에 상한을 둠</td></tr>
+</table></div>
+</section>
+<footer>이 페이지의 코드는 구조를 설명하기 위해 일반화한 예시이며, 그림은 설명용으로 새로 그린 것입니다.</footer>
+</main>
+</div>
+<script>
+(function () {
+  var links = document.querySelectorAll('nav a'), map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); var on = map[e.target.id]; on.classList.add('on'); var n = on.parentNode; if (n.scrollWidth > n.clientWidth + 4) n.scrollTo({ left: on.offsetLeft - 12, behavior: 'smooth' }); }
+    });
+  }, { rootMargin: '-10% 0px -75% 0px' });
+  document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>
