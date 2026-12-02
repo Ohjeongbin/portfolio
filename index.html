@@ -161,6 +161,15 @@ a { color: var(--navy); }
   section { padding: 22px 18px 20px; border-radius: 18px; } h2 { font-size: 21px; }
   nav a { border-radius: 999px; } nav a.on { background: var(--ink) !important; border-color: var(--ink) !important; }
 }
+
+.ov { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 4px; }
+.ovc { display: block; background: #F7F8FA; border-radius: 14px; padding: 14px 16px 15px; text-decoration: none; color: var(--ink); transition: background .15s; }
+.ovc:hover { background: #E8F0FF; }
+.ovc .ch { display: block; font-size: 12.5px; font-weight: 700; color: #2F6BFF; margin-bottom: 5px; }
+.ovc b { display: block; font-size: 15.5px; line-height: 1.45; letter-spacing: -0.01em; }
+.ovc .ds { display: block; font-size: 13.5px; line-height: 1.55; color: var(--mute); margin-top: 6px; }
+@media (max-width: 1100px) { .ov { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .ov { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -168,9 +177,7 @@ a { color: var(--navy); }
 <nav>
   <div class="me">오정빈</div>
   <div class="role">Unreal Engine 클라이언트 프로그래머<br>전투(Combat) 시스템</div>
-  <a href="#s0">요약</a>
-<a href="#s1">경력</a>
-<a href="#s2">학력·교육·수상</a>
+  <a href="#s0">소개</a>
 <a href="#s3">프로젝트 경험</a>
 <a href="#s4">개발 중인 빌드 전투 시스템</a>
 <a href="#s5">1. 공격 판정</a>
@@ -183,43 +190,17 @@ a { color: var(--navy); }
 <a href="#s12">8. 엔진 동작 분석으로 해결한 문제</a>
 <a href="#s13">9. 구현 방식과 유지보수</a>
 <a href="#s14">10. 네트워크·서버 비용</a>
+<a href="#s15">11. 몬스터 AI</a>
+<a href="#s16">12. 스킬, 스킬 트리</a>
 </nav>
 <main>
 <header><h1>오정빈</h1><div class="role">Unreal Engine 클라이언트 프로그래머</div><div class="chips"><span class="hl">전투 시스템</span><span>C++</span><span>Gameplay Ability System</span><span>Dedicated Server</span></div></header>
 <section id="s0">
-<h2>요약</h2>
+<h2>소개</h2>
 <p class="lead">Unreal Engine, C++, Gameplay Ability System(GAS) 기반 데디케이티드 서버 멀티플레이 액션 게임에서 4년 6개월간 <b>전투 도메인 전체(시스템 설계, 수치 공식, 구현, 연출)를 단독으로 담당</b>해 온 클라이언트 프로그래머입니다.</p>
-<ul>
-  <li><b>전투 시스템 설계와 구현.</b> 공격 판정, 데미지, 스킬, 콤보, 상태 효과, 보스 패턴을 GAS 위에 설계하고 구현했습니다. 수치는 테이블에, 콤보와 패턴은 에셋 조합에 두어 기획이 코드 수정 없이 조정하고 제작합니다.</li>
-  <li><b>전투 상태 동기화와 지연 보정.</b> 판정은 서버 권위로 두고, 히트스톱·회피·넉백을 소유 클라이언트에서 예측한 뒤 서버와 같은 입력값으로 재현해 위치 보정(스냅) 없이 맞추는 구조를 설계했습니다.</li>
-  <li><b>전투 연출.</b> 애니메이션·이펙트·카메라를 조합한 전투 연출을 직접 구현했습니다. 연출은 각 클라이언트가 만들고 데디케이티드 서버에서는 생략합니다.</li>
-  <li><b>기획·아트·서버 협업.</b> 기획과는 스탯과 계산식을, 아트와는 이펙트·애니메이션 규약을, 서버와는 전투 데이터의 입력과 저장 시점을 맞췄습니다.</li>
-  <li><b>네트워크·서버 비용과 서버 검증.</b> 보스 패턴 장판을 단계 수와 무관하게 패턴당 RPC 1개로 동기화하고, 복제 태그·RPC를 로컬 판단으로 대체해 전송량을 줄였습니다. 클라이언트가 보낸 판정 설정, 히트스톱 시간, 회피 방향은 상한과 허용 범위로 검증한 뒤 실행합니다.</li>
-  <li><b>엔진 내부 동작에서 원인 찾기.</b> CharacterMovementComponent, GAS 직렬화, 몽타주 복제의 내부 동작을 추적해 원인을 찾고 고친 사례가 17건 있습니다(8장 11건, 6장 6건). 엔진은 수정하지 않고 프로젝트 코드에서 해결했습니다.</li>
-</ul>
-</section>
-<section id="s1">
-<h2>경력</h2>
-<div class="tw"><table class="kv">
-  <tr><td>회사</td><td><b>다이버스</b>, 클라이언트 프로그래머 <span class="dim">2022.05 ~ 재직 중 (4년 6개월)</span></td></tr>
-  <tr><td>프로젝트</td><td><b>Kingdom Under Fire: The Rise</b> <span class="dim">Unreal Engine 멀티플레이 액션 게임, 데디케이티드 서버, PC</span></td></tr>
-  <tr><td>조직</td><td>프로젝트 15인 중 클라이언트 4인</td></tr>
-  <tr><td>담당</td><td>전투 도메인 단독 담당: 근접·원거리 판정, 데미지·방어·비용·쿨타임, 스탯, 피격·다운·사망, 회피·방어, 타겟락, 보스 패턴과 예고 장판, 상호작용, 전투 연출</td></tr>
-  <tr><td>기반</td><td>Epic Games의 Lyra Starter Game(어빌리티 활성화 정책, 카메라 모드 등 기본 구조). 이 문서의 항목은 그 위에서 직접 설계하고 구현한 내용입니다.</td></tr>
-  <tr><td>기술</td><td>Unreal Engine 5, C++, Gameplay Ability System, Dedicated Server</td></tr>
-</table></div>
-</section>
-<section id="s2">
-<h2>학력·교육·수상</h2>
-<div class="tw"><table class="kv">
-  <tr><td>학력</td><td><b>경영학사</b> 학점은행제, 교육부 장관 수여 <span class="dim">2021.02 취득</span></td></tr>
-  <tr><td>교육</td><td><b>서울게임아카데미</b> 프로그래밍 클라이언트 과정 <span class="dim">2019.12 ~ 2021.05, 개근</span></td></tr>
-  <tr><td>수상</td><td><b>강철포폴 공모전 최우수상</b> 서울게임아카데미 <span class="dim">2021.09</span></td></tr>
-</table></div>
-<h3>수상작: Unreal Engine 4 개인 포트폴리오 (2021.08)</h3>
-<p>강철포폴 공모전 최우수상 수상작입니다. 입사 전 혼자 제작했습니다.</p>
-<a class="yt" href="https://youtu.be/iubqDZkL7NI" target="_blank" rel="noopener" aria-label="수상작 영상 보기"><img src="https://i.ytimg.com/vi/iubqDZkL7NI/hqdefault.jpg" alt="Unreal Engine 4 개인 포트폴리오 영상 미리보기" loading="lazy"><span class="play"></span></a>
-
+<p class="note">경력, 학력, 수상은 경력기술서에 정리했습니다. 이 페이지는 설계 근거와 그림, 예시 코드를 다룹니다.</p>
+<h3>사례 한눈에 보기</h3>
+<div class="ov"><a class="ovc" href="#s7"><span class="ch">3-1장</span><b>히트스톱을 추가 RPC 없이 동기화</b><span class="ds">이동 데이터에 실어 서버와 같은 이동에서 정지, 위치 보정 없음</span></a><a class="ovc" href="#s7"><span class="ch">3-2장</span><b>피격 밀림과 다운을 위치 보정 없이 동기화</b><span class="ds">서버와 피격자 클라이언트가 같은 Root Motion Source를 생성</span></a><a class="ovc" href="#s8"><span class="ch">4장</span><b>코드 수정 없이 에셋으로 만드는 StateTree 콤보</b><span class="ds">스텝마다 독립 어빌리티, 입력 버퍼링으로 입력 씹힘 해결</span></a><a class="ovc" href="#s9"><span class="ch">5-2장</span><b>여러 단계 보스 패턴을 패턴당 RPC 1회로 동기화</b><span class="ds">클라이언트가 서버와 같은 함수로 장판을 계산, 장판이 곧 판정</span></a><a class="ovc" href="#s12"><span class="ch">8장</span><b>엔진 소스에서 원인을 찾아 해결한 문제 17건</b><span class="ds">엔진은 수정하지 않고 프로젝트 코드에서 해결</span></a><a class="ovc" href="#s13"><span class="ch">9장</span><b>기획이 코드 수정 없이 조정하는 전투 테이블</b><span class="ds">스킬·몬스터·스탯 값을 기획이 직접 고치는 테이블로 정의</span></a><a class="ovc" href="#s14"><span class="ch">10장</span><b>기능이 늘어도 전송량과 틱이 늘지 않는 구조</b><span class="ds">일반 GE 직렬화 1비트, 장판 틱 없음, 서버에서는 연출 생략</span></a><a class="ovc" href="#s15"><span class="ch">11-1장</span><b>동시에 공격하는 몬스터 수를 데이터로 조정하는 공격권</b><span class="ds">점수로 공격 순서를 정하고 엘리트·보스가 먼저 기회를 확보</span></a><a class="ovc" href="#s15"><span class="ch">11-2장</span><b>결정과 수행을 나눈 몬스터 행동 구조</b><span class="ds">StateTree가 결정하고 BehaviorTree가 수행, 커스텀 노드 33종</span></a><a class="ovc" href="#s16"><span class="ch">12-1장</span><b>서버가 해금을 정하는 스킬 트리와 퀵슬롯</b><span class="ds">해금 시 어빌리티 부여, 변경분만 복제, 해금된 스킬만 장착</span></a><a class="ovc" href="#s16"><span class="ch">12-2장</span><b>방어·잡기·공중·돌진·활 등 스킬 10종</b><span class="ds">이동은 이동 컴포넌트에 요청, 속도는 로컬 태그, 자원은 서버</span></a></div>
 </section>
 <section id="s3">
 <h2>프로젝트 경험</h2>
@@ -482,8 +463,8 @@ StartEvade();
   <tr><td><b>애니메이션 선택</b></td><td>피격 리액션(방향·다운 여부), 방향별 회피, 무기별 애니메이션 선택 규칙을 Provider로 분리해 설계·구현 → 어빌리티 코드 수정 없이 선택 규칙 교체.</td></tr>
   <tr><td><b>사망</b></td><td>결정타 방향을 활성화 시점에 캡처해 래그돌 임펄스에 반영. 다운 중 사망은 사망 몽타주를 생략하고 바로 래그돌 전환. 래그돌 전환은 아바타 액터의 Multicast로 전 클라이언트에 전달.</td></tr>
   <tr><td><b>타겟락</b></td><td>Targeting System으로 타깃을 비동기 수집. 판정용 효과는 서버 전용, 레티클 UI와 카메라는 로컬 전용으로 분리해 서버 응답을 기다리지 않고 즉시 반영. 거리 이탈·타깃 사망 시 자동 해제와 타깃 전환.</td></tr>
-  <tr><td><b>이동 · 기동 어빌리티</b></td><td>스프린트(방어·조준과의 상호 배제, 종료 경로 통일), 타깃 돌진·도약(예고 장판이 깔렸으면 그때 고정한 착지 지점으로 이동해 장판 = 착지 = 피해 위치), 공중 도약, 락온·입력·AI 상황별 회전 어빌리티.</td></tr>
-  <tr><td><b>원거리 · 지원 어빌리티</b></td><td>활 조준·차지·발사(카메라 시점 기준 조준점 계산, 차지량 반영), 부채꼴 다중 발사, 회복 포션, 범위 지속 회복 오라, 방패 계열 스킬, 무기 상태 자동 전환(조준 시 활, 전투 시 근접 무기).</td></tr>
+  <tr><td><b>이동 · 기동 어빌리티</b></td><td>스프린트(방어·조준과의 상호 배제, 종료 경로 통일), 타깃 돌진·도약(예고 장판이 깔렸으면 그때 고정한 착지 지점으로 이동해 장판 = 착지 = 피해 위치), 공중 도약, 락온·입력·AI 상황별 회전 어빌리티. 자세한 내용은 12장.</td></tr>
+  <tr><td><b>원거리 · 지원 어빌리티</b></td><td>활 조준·차지·발사(카메라 시점 기준 조준점 계산, 차지량 반영), 부채꼴 다중 발사, 회복 포션, 범위 지속 회복 오라, 방패 계열 스킬, 무기 상태 자동 전환(조준 시 활, 전투 시 근접 무기). 자세한 내용은 12장.</td></tr>
 </table></div>
 </section>
 <section id="s10">
@@ -591,7 +572,7 @@ StartEvade();
 </section>
 <section id="s12">
 <h2><span class="no">8</span>엔진 동작 분석으로 해결한 문제</h2>
-<div class="glance"><div class="g1"><b>문제</b>증상만으로는 원인을 알 수 없는 문제들</div><div class="g2"><b>방법</b>엔진 소스의 실제 동작을 추적해 원인을 확인</div><div class="g3"><b>결과</b>11건 해결, 원인을 코드 주석으로 남김</div></div>
+<div class="glance"><div class="g1"><b>문제</b>증상만으로는 원인을 알 수 없는 문제들</div><div class="g2"><b>방법</b>엔진 소스의 실제 동작을 추적해 원인을 확인</div><div class="g3"><b>결과</b>17건 해결(이 장 11건, 6장 6건), 엔진 수정 없음</div></div>
 <p class="note">엔진 소스의 동작을 추적해 원인을 찾고, 프로젝트 코드에서 해결한 사례 11건입니다. 엔진은 수정하지 않았습니다. GAS 내부 동작에서 비롯된 6건은 6장의 표에 따로 정리했습니다.</p>
 <div class="tw"><table>
   <tr><th style="width:23%">증상</th><th style="width:42%">원인 (엔진 동작)</th><th>해결</th></tr>
@@ -640,6 +621,19 @@ StartEvade();
   <li><b>에디터 전용 모듈 분리</b> : 검증과 자동화 코드는 에디터 모듈에 두어 런타임 빌드에 포함되지 않게 함.</li>
 </ul>
 <h3>기획 · 아트 · 서버 협업</h3>
+<div class="fig"><div class="cap">그림 10. 기획이 고친 값이 게임에 반영되는 경로 <span>— 전투와 AI가 읽는 값은 기획이 직접 고치는 엑셀 테이블에서 온다</span></div><svg width="100%" style="min-width:0;max-width:540px" viewBox="-1 -1 302 156" xmlns="http://www.w3.org/2000/svg"><text x="0" y="9" font-size="8.8" fill="#2F6BFF" font-weight="700" text-anchor="start">기획이 고친 값이 코드 수정 없이 게임에 반영되는 경로</text><rect x="0" y="18" width="66" height="36" rx="4" fill="#FFF1E8" stroke="#FF7A2F" stroke-width="0.8"/><text x="33.0" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">기획</text><text x="33.0" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">엑셀 테이블</text><line x1="67" y1="36" x2="77" y2="36" stroke="#6B7684" stroke-width="1.1"/><polygon points="77,36 72.5,38.2 72.5,33.8" fill="#6B7684"/><rect x="78" y="18" width="66" height="36" rx="4" fill="#F2F4F6" stroke="#8B95A1" stroke-width="0.8"/><text x="111.0" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">생성 도구</text><text x="111.0" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">형식 검사</text><line x1="145" y1="36" x2="155" y2="36" stroke="#6B7684" stroke-width="1.1"/><polygon points="155,36 150.5,38.2 150.5,33.8" fill="#6B7684"/><rect x="156" y="18" width="66" height="36" rx="4" fill="#F2F4F6" stroke="#8B95A1" stroke-width="0.8"/><text x="189.0" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">생성 결과</text><text x="189.0" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">구조체 + 테이블</text><line x1="223" y1="36" x2="233" y2="36" stroke="#6B7684" stroke-width="1.1"/><polygon points="233,36 228.5,38.2 228.5,33.8" fill="#6B7684"/><rect x="234" y="18" width="66" height="36" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="0.8"/><text x="267.0" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">게임</text><text x="267.0" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">전투 · AI</text><line x1="0" y1="66" x2="300" y2="66" stroke="#E5E8EB" stroke-width="0.8"/><text x="0" y="81" font-size="8.8" fill="#FF7A2F" font-weight="700" text-anchor="start">기획과 함께 정한 테이블</text><rect x="0" y="86.5" width="62" height="15" rx="3" fill="#F2F4F6"/><text x="31" y="97" font-size="8.0" fill="#191F28" font-weight="700" text-anchor="middle">스킬</text><text x="70" y="97" font-size="7.9" fill="#191F28" font-weight="400" text-anchor="start">비용, 쿨타임, 피해 계수, 범위 형태, 밀림, 어그로 계수</text><rect x="0" y="106.0" width="62" height="15" rx="3" fill="#F2F4F6"/><text x="31" y="116.5" font-size="8.0" fill="#191F28" font-weight="700" text-anchor="middle">몬스터 전투</text><text x="70" y="116.5" font-size="7.9" fill="#191F28" font-weight="400" text-anchor="start">거리 구간별 공격, 행동, 이동, 재배치, 콤보, 피격 반응</text><rect x="0" y="125.5" width="62" height="15" rx="3" fill="#F2F4F6"/><text x="31" y="136.0" font-size="8.0" fill="#191F28" font-weight="700" text-anchor="middle">스탯</text><text x="70" y="136.0" font-size="7.9" fill="#191F28" font-weight="400" text-anchor="start">직업별 능력치 계수, 공격 · 방어 · 자원 회복</text></svg></div>
+<ul>
+  <li><b>경로</b> : 기획이 엑셀에 입력 → 테이블 생성 도구가 C++ 구조체와 테이블 파일 생성 → 게임이 읽음. 엑셀마다 가이드 시트를 두어 열의 뜻과 단위를 공유.</li>
+  <li><b>구조 재설계</b> : 몬스터 공격 선택을 확률 방식에서 점수 방식으로 바꿀 때, 한 시트에 모여 있던 몬스터 전투 설정을 공격 세트·행동·이동·재배치·콤보·피격 반응 시트로 나누는 구조를 기획과 함께 다시 정함.</li>
+  <li><b>같은 값, 같은 결과</b> : 예측 클라이언트와 서버가 같은 테이블 값을 읽어 비용·쿨타임·밀림 거리가 양쪽에서 일치.</li>
+</ul>
+<div class="tw"><table>
+  <tr><th style="width:18%">테이블</th><th>기획이 정하는 값</th><th style="width:30%">읽는 시스템</th></tr>
+  <tr><td><b>스킬</b></td><td>비용, 쿨타임, 타수별 피해 계수, 범위 형태, 히트 지연, 밀림 거리, 어그로 계수, 몬스터 공격 점수</td><td>어빌리티 비용·쿨타임, 피해 계산, 범위 판정, 피격 밀림, 몬스터 공격 선택</td></tr>
+  <tr><td><b>몬스터 전투</b></td><td>등급, 페이즈, 거리 구간별 공격 세트, 행동 비율, 대기·도주 거리와 시간, 재배치 방식, 콤보 연계, 피격 반응</td><td>몬스터 행동 결정, 공격권 규칙 (11장)</td></tr>
+  <tr><td><b>스탯</b></td><td>레벨별 기본 스탯, 직업별 능력치 계수, 공격·방어·자원 회복 계수</td><td>스탯 계산, 피해 계산</td></tr>
+</table></div>
+
 
 <div>
 <ul>
@@ -665,7 +659,7 @@ StartEvade();
     </ul>
   </li>
 </ul>
-<div class="fig"><div class="cap">그림 10. 기획 테이블 값이 전투 수치가 되는 과정 <span></span></div><svg viewBox="0 0 680 108" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="6" width="118" height="36" rx="4" fill="#fff" stroke="#D1D6DB"/><text x="67.0" y="21.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >캐릭터 테이블</text><text x="67.0" y="34.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >직업·레벨별 기본값</text><rect x="8" y="50" width="118" height="36" rx="4" fill="#fff" stroke="#D1D6DB"/><text x="67.0" y="65.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >장비 보정</text><text x="67.0" y="78.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >아이템 스탯 합산</text><line x1="128" y1="24" x2="146" y2="46" stroke="#191F28" stroke-width="1.5"/><line x1="128" y1="68" x2="146" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="158,46 149,41.5 149,50.5" fill="#191F28"/><text x="143" y="43.0" font-size="13" text-anchor="middle" fill="#191F28" font-weight="700" >+</text><rect x="160" y="9" width="102" height="74" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="211.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >기본 스탯 5종</text><text x="211.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >힘 · 민첩 · 체력</text><text x="211.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >지능 · 정신</text><line x1="264" y1="46" x2="271" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="278,46 270,42 270,50" fill="#191F28"/><rect x="278" y="9" width="118" height="74" rx="4" fill="#fff" stroke="#D1D6DB" stroke-width="1.1"/><text x="337.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >직업별 계수 테이블</text><text x="337.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >스탯마다 파생 수치에</text><text x="337.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >기여하는 계수</text><line x1="398" y1="46" x2="405" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="412,46 404,42 404,50" fill="#191F28"/><rect x="412" y="9" width="142" height="74" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="483.0" y="28.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >파생 수치</text><text x="483.0" y="42.3" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >최대 FP·스태미나, 재생량</text><text x="483.0" y="56.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >공격력, 크리티컬 피해</text><text x="483.0" y="69.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >방어력, 공격 속도</text><line x1="556" y1="46" x2="563" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="570,46 562,42 562,50" fill="#191F28"/><rect x="570" y="9" width="102" height="74" rx="4" fill="#fff" stroke="#D1D6DB" stroke-width="1.1"/><text x="621.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >사용처</text><text x="621.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >피해 계산 (그림 3)</text><text x="621.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >비용 판정, UI</text><text x="8" y="102.0" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >스탯·레벨·장비가 바뀔 때마다 서버가 파생 수치를 다시 계산해 복제합니다. 계수는 전부 테이블 값이라 기획이 직접 조정합니다.</text></svg></div>
+<div class="fig"><div class="cap">그림 11. 기획 테이블 값이 전투 수치가 되는 과정 <span></span></div><svg viewBox="0 0 680 108" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="6" width="118" height="36" rx="4" fill="#fff" stroke="#D1D6DB"/><text x="67.0" y="21.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >캐릭터 테이블</text><text x="67.0" y="34.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >직업·레벨별 기본값</text><rect x="8" y="50" width="118" height="36" rx="4" fill="#fff" stroke="#D1D6DB"/><text x="67.0" y="65.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >장비 보정</text><text x="67.0" y="78.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >아이템 스탯 합산</text><line x1="128" y1="24" x2="146" y2="46" stroke="#191F28" stroke-width="1.5"/><line x1="128" y1="68" x2="146" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="158,46 149,41.5 149,50.5" fill="#191F28"/><text x="143" y="43.0" font-size="13" text-anchor="middle" fill="#191F28" font-weight="700" >+</text><rect x="160" y="9" width="102" height="74" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="211.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >기본 스탯 5종</text><text x="211.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >힘 · 민첩 · 체력</text><text x="211.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >지능 · 정신</text><line x1="264" y1="46" x2="271" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="278,46 270,42 270,50" fill="#191F28"/><rect x="278" y="9" width="118" height="74" rx="4" fill="#fff" stroke="#D1D6DB" stroke-width="1.1"/><text x="337.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >직업별 계수 테이블</text><text x="337.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >스탯마다 파생 수치에</text><text x="337.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >기여하는 계수</text><line x1="398" y1="46" x2="405" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="412,46 404,42 404,50" fill="#191F28"/><rect x="412" y="9" width="142" height="74" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="483.0" y="28.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >파생 수치</text><text x="483.0" y="42.3" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >최대 FP·스태미나, 재생량</text><text x="483.0" y="56.0" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >공격력, 크리티컬 피해</text><text x="483.0" y="69.7" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >방어력, 공격 속도</text><line x1="556" y1="46" x2="563" y2="46" stroke="#191F28" stroke-width="1.5"/><polygon points="570,46 562,42 562,50" fill="#191F28"/><rect x="570" y="9" width="102" height="74" rx="4" fill="#fff" stroke="#D1D6DB" stroke-width="1.1"/><text x="621.0" y="35.5" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="700" >사용처</text><text x="621.0" y="49.2" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >피해 계산 (그림 3)</text><text x="621.0" y="62.8" font-size="9.9" text-anchor="middle" fill="#191F28" font-weight="400" >비용 판정, UI</text><text x="8" y="102.0" font-size="9.3" text-anchor="start" fill="#6A707B" font-weight="400" >스탯·레벨·장비가 바뀔 때마다 서버가 파생 수치를 다시 계산해 복제합니다. 계수는 전부 테이블 값이라 기획이 직접 조정합니다.</text></svg></div>
 </div>
 </section>
 <section id="s14">
@@ -701,6 +695,69 @@ StartEvade();
   <tr><td><b>타깃 수집</b></td><td>락온 타깃 후보를 한 프레임에 동기 수집</td><td>Targeting System의 비동기 요청으로 수집</td></tr>
   <tr><td><b>조준 트레이스</b></td><td>조준점 계산용 트레이스가 필요 이상으로 멀리 검사</td><td>검사 거리에 상한을 둠</td></tr>
 </table></div>
+</section>
+<section id="s15">
+<h2><span class="no">11</span>몬스터 AI</h2>
+<div class="glance"><div class="g1"><b>문제</b>몬스터가 한꺼번에 공격하고, 종류마다 행동 코드가 필요하다</div><div class="g2"><b>방법</b>공격권으로 순서를 정하고, 결정(StateTree)과 수행(BehaviorTree)을 분리</div><div class="g3"><b>결과</b>동시 공격 수와 행동 구성을 코드 수정 없이 데이터로 조정</div></div>
+<p class="note">몬스터 AI는 데디케이티드 서버에서만 실행합니다. 클라이언트에는 이동, 몽타주, 어빌리티 결과만 복제됩니다.</p>
+<h3>11-1. 공격권 — 동시에 공격하는 몬스터 수 제어</h3>
+<div class="fig"><div class="cap">그림 12. 공격권 <span>— 공격 대상인 플레이어가 공격권을 갖고, 받은 몬스터만 공격한다</span></div><svg width="100%" style="min-width:0;max-width:540px" viewBox="-1 -1 302 156" xmlns="http://www.w3.org/2000/svg"><text x="0" y="9" font-size="8.8" fill="#2F6BFF" font-weight="700" text-anchor="start">플레이어가 공격권을 갖고, 받은 몬스터만 공격</text><circle cx="96" cy="84" r="52" fill="none" stroke="#E5E8EB" stroke-width="1" stroke-dasharray="3 3"/><circle cx="96" cy="84" r="17" fill="#FFF1E8" stroke="#FF7A2F" stroke-width="1.2"/><text x="96" y="83" font-size="7.6" fill="#191F28" font-weight="700" text-anchor="middle">플레이어</text><text x="96" y="93" font-size="7.4" fill="#FF7A2F" font-weight="700" text-anchor="middle">공격권 2</text><circle cx="96.0" cy="32.0" r="11" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="96.0" y="35.0" font-size="7.6" fill="#2F6BFF" font-weight="700" text-anchor="middle">공격</text><line x1="96.0" y1="44.0" x2="96.0" y2="65.0" stroke="#2F6BFF" stroke-width="1.2"/><polygon points="96.0,65.0 93.8,60.5 98.2,60.5" fill="#2F6BFF"/><circle cx="145.5" cy="67.9" r="11" fill="#F2F4F6" stroke="#8B95A1" stroke-width="1.1"/><text x="145.5" y="70.9" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">대기</text><circle cx="126.6" cy="126.1" r="11" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1.1"/><text x="126.6" y="129.1" font-size="7.6" fill="#2F6BFF" font-weight="700" text-anchor="middle">공격</text><line x1="119.5" y1="116.4" x2="107.2" y2="99.4" stroke="#2F6BFF" stroke-width="1.2"/><polygon points="107.2,99.4 111.6,101.8 108.1,104.3" fill="#2F6BFF"/><circle cx="65.4" cy="126.1" r="11" fill="#F2F4F6" stroke="#8B95A1" stroke-width="1.1"/><text x="65.4" y="129.1" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">대기</text><circle cx="46.5" cy="67.9" r="11" fill="#F2F4F6" stroke="#8B95A1" stroke-width="1.1"/><text x="46.5" y="70.9" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">대기</text><text x="176" y="34" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="start">공격권 수, 쿨타임, 획득 조건</text><text x="176" y="44.5" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="start">데이터 에셋</text><text x="176" y="58.5" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="start">후보 점수</text><text x="176" y="69.0" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="start">어그로 + 등급 + 거리</text><text x="176" y="83.0" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="start">선점</text><text x="176" y="93.5" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="start">점수 차가 기준 이상일 때</text><text x="176" y="107.5" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="start">보호</text><text x="176" y="118.0" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="start">공격 중인 몬스터는 제외</text><text x="176" y="132.0" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="start">못 받으면</text><text x="176" y="142.5" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="start">주위를 돌며 대기 후 재요청</text></svg></div>
+<ul>
+  <li><b>문제</b> : 여러 마리가 한 플레이어를 동시에 공격하면 대응할 수 없고, 반대로 엘리트·보스가 일반 몬스터에 밀려 공격 기회를 얻지 못함.</li>
+  <li><b>구조</b> : 공격권은 공격 대상인 플레이어가 갖고, 몬스터는 공격 전에 요청. 공격권은 사용 가능·사용 중·잠김 세 상태를 가지며 반납 뒤 쿨타임 동안 잠김.</li>
+  <li><b>데이터</b> : 공격권의 종류·개수·쿨타임·획득 조건을 데이터 에셋으로 정의. 몬스터가 어떤 공격권을 요청할지는 거리 구간(근·중·원)별로 몬스터 ID 예외 → 등급 → 기본값 순으로 정함.</li>
+  <li><b>후보 선정</b> : 먼저 요청한 몬스터가 무조건 가져가지 않도록, 요청을 짧은 구간 동안 모아 점수(어그로, 등급 가산점, 거리)가 가장 높은 후보에게 부여.</li>
+  <li><b>선점</b> : 점수 차가 기준 이상이면 사용 중인 공격권을 빼앗을 수 있음. 확률 선점도 선택적으로 두되, 재발 간격과 보호 시간으로 연달아 빼앗기는 일을 막음.</li>
+  <li><b>공격 중 보호</b> : 공격을 시작한 몬스터는 선점 대상에서 제외 — 빼앗겨도 공격이 그대로 나가 동시 공격처럼 보이던 문제를 해결. 행동을 정한 뒤 공격 전에 빼앗긴 경우는 공격 직전에 확인해 취소.</li>
+  <li><b>반납</b> : 공격이 정상 종료될 때도 반납하도록 수정 — 중단될 때만 반납해 한 몬스터가 공격권을 독점하던 문제를 제거.</li>
+  <li><b>받지 못했을 때</b> : 주위를 도는 대기 행동으로 전환. 대기에 시간 제한을 두어 끝나면 다시 결정(재요청)하게 함.</li>
+</ul>
+<h3>11-2. 행동 결정 — 결정과 수행의 분리</h3>
+<div class="fig"><div class="cap">그림 13. 몬스터 행동 구조 <span>— 무엇을 할지는 StateTree가 정하고, 수행은 BehaviorTree가 맡는다</span></div><svg width="100%" style="min-width:0;max-width:540px" viewBox="-1 -1 302 156" xmlns="http://www.w3.org/2000/svg"><text x="0" y="9" font-size="8.8" fill="#2F6BFF" font-weight="700" text-anchor="start">결정과 수행을 분리</text><rect x="0" y="18" width="128" height="46" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="0.8"/><text x="64" y="33" font-size="8.8" fill="#191F28" font-weight="700" text-anchor="middle">StateTree</text><text x="64" y="45" font-size="7.8" fill="#6B7684" font-weight="400" text-anchor="middle">어떤 행동을 할지 결정</text><text x="64" y="56" font-size="7.8" fill="#6B7684" font-weight="400" text-anchor="middle">공격권 요청</text><rect x="172" y="18" width="128" height="46" rx="4" fill="#FFF1E8" stroke="#FF7A2F" stroke-width="0.8"/><text x="236" y="33" font-size="8.8" fill="#191F28" font-weight="700" text-anchor="middle">BehaviorTree</text><text x="236" y="45" font-size="7.8" fill="#6B7684" font-weight="400" text-anchor="middle">정해진 행동을 수행</text><text x="236" y="56" font-size="7.8" fill="#6B7684" font-weight="400" text-anchor="middle">커스텀 노드 33종</text><line x1="129" y1="33" x2="171" y2="33" stroke="#2F6BFF" stroke-width="1.2"/><polygon points="171,33 166.5,35.2 166.5,30.8" fill="#2F6BFF"/><text x="150" y="28" font-size="7.4" fill="#2F6BFF" font-weight="600" text-anchor="middle">행동</text><line x1="171" y1="51" x2="129" y2="51" stroke="#FF7A2F" stroke-width="1.2"/><polygon points="129,51 133.5,48.8 133.5,53.2" fill="#FF7A2F"/><text x="150" y="62" font-size="7.4" fill="#FF7A2F" font-weight="600" text-anchor="middle">완료</text><line x1="0" y1="76" x2="300" y2="76" stroke="#E5E8EB" stroke-width="0.8"/><text x="0" y="91" font-size="8.8" fill="#FF7A2F" font-weight="700" text-anchor="start">공격 선택 = 테이블 점수</text><rect x="0" y="99" width="84" height="34" rx="4" fill="#F2F4F6" stroke="#8B95A1" stroke-width="0.8"/><text x="42.0" y="113" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="middle">거리 구간</text><text x="42.0" y="125" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">근 · 중 · 원</text><rect x="96" y="99" width="92" height="34" rx="4" fill="#F2F4F6" stroke="#8B95A1" stroke-width="0.8"/><text x="142.0" y="113" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="middle">스킬 기본 점수</text><text x="142.0" y="125" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">테이블 값</text><rect x="200" y="99" width="100" height="34" rx="4" fill="#F2F4F6" stroke="#8B95A1" stroke-width="0.8"/><text x="250.0" y="113" font-size="8.2" fill="#191F28" font-weight="600" text-anchor="middle">조건 가산점</text><text x="250.0" y="125" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">타깃 상태, 확률</text><text x="90" y="120" font-size="9" fill="#6B7684" font-weight="400" text-anchor="middle">→</text><text x="194" y="120" font-size="9" fill="#6B7684" font-weight="400" text-anchor="middle">+</text><text x="0" y="149" font-size="8.0" fill="#6B7684" font-weight="400" text-anchor="start">점수가 가장 높은 공격을 선택, 결정 근거는 디버그 메시지로 기록</text></svg></div>
+<ul>
+  <li><b>구조</b> : StateTree가 다음 행동(공격, 대기, 재배치, 도주, 복귀, 경계, 피격 대응)을 결정하고 BehaviorTree가 수행. 행동이 끝나면 완료를 알리고 StateTree가 다시 결정.</li>
+  <li><b>공격 선택</b> : 거리 구간별 스킬 세트에서, 스킬 테이블의 기본 점수에 타깃 상태 조건의 가산점(확률 포함)을 더해 점수가 가장 높은 공격을 선택. 초기의 확률 방식에서 점수 방식으로 전환.</li>
+  <li><b>어그로</b> : 피해·힐·버프·CC 같은 행동 종류, 행위자의 역할, 거리 구간에 따라 가중해 누적. 시야에서 사라진 시간을 추적해 대상을 정리.</li>
+  <li><b>위치 선정</b> : 대기와 재배치(후퇴, 측면, 후방) 위치는 EQS로 계산하고 거리와 간격은 테이블 값을 사용.</li>
+  <li><b>커스텀 노드 33종</b> : 공격, 콤보, 이동, 재배치, 대기, 도주, 복귀 등을 Task 20, Service 9, Decorator 4로 구현.</li>
+  <li><b>해결한 문제</b> : 같은 BehaviorTree 에셋을 쓰는 몬스터들이 노드 하나를 공유해 서로의 상태를 덮어쓰던 문제(노드 인스턴스화로 해결), EQS 파라미터에 블랙보드 키가 연결되지 않아 기본값으로 쿼리가 돌던 문제.</li>
+  <li><b>디버그</b> : 행동 결정, 공격 선택, 어그로 변화의 근거를 디버그 메시지로 남겨 기획 의도와 실제 선택을 비교.</li>
+</ul>
+</section>
+<section id="s16">
+<h2><span class="no">12</span>스킬 구현과 스킬 트리</h2>
+<div class="glance"><div class="g1"><b>문제</b>스킬마다 이동·속도·자원 처리가 달라 서버와 클라이언트가 어긋나기 쉽다</div><div class="g2"><b>방법</b>이동은 이동 컴포넌트에 요청하고, 속도는 로컬 태그로, 자원과 해금은 서버가 결정</div><div class="g3"><b>결과</b>스킬이 늘어도 같은 규칙으로 동기화되고, 해금과 장착은 서버 권위</div></div>
+<p class="note">회피와 보스 패턴은 5장에서, 콤보는 4장에서 다뤘습니다. 이 장은 나머지 스킬과 스킬 트리입니다.</p>
+<h3>12-1. 스킬 트리와 퀵슬롯</h3>
+<div class="fig"><div class="cap">그림 14. 스킬 트리 <span>— 해금은 서버가 정하고, 클라이언트는 복제된 결과로 화면을 그린다</span></div><svg width="100%" style="min-width:0;max-width:540px" viewBox="-1 -1 302 154" xmlns="http://www.w3.org/2000/svg"><text x="0" y="9" font-size="8.8" fill="#2F6BFF" font-weight="700" text-anchor="start">해금부터 발동까지</text><rect x="0" y="18" width="70" height="36" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="0.8"/><text x="35.0" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">서버</text><text x="35.0" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">해금 검증</text><line x1="71" y1="36" x2="76" y2="36" stroke="#6B7684" stroke-width="1.1"/><polygon points="76,36 71.5,38.2 71.5,33.8" fill="#6B7684"/><rect x="77" y="18" width="70" height="36" rx="4" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="0.8"/><text x="112.0" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">서버</text><text x="112.0" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">어빌리티 부여</text><line x1="148" y1="36" x2="153" y2="36" stroke="#6B7684" stroke-width="1.1"/><polygon points="153,36 148.5,38.2 148.5,33.8" fill="#6B7684"/><rect x="154" y="18" width="70" height="36" rx="4" fill="#F2F4F6" stroke="#8B95A1" stroke-width="0.8"/><text x="189.0" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">복제</text><text x="189.0" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">변경분만 전송</text><line x1="225" y1="36" x2="230" y2="36" stroke="#6B7684" stroke-width="1.1"/><polygon points="230,36 225.5,38.2 225.5,33.8" fill="#6B7684"/><rect x="231" y="18" width="69" height="36" rx="4" fill="#FFF1E8" stroke="#FF7A2F" stroke-width="0.8"/><text x="265.5" y="33" font-size="8.4" fill="#191F28" font-weight="700" text-anchor="middle">클라이언트</text><text x="265.5" y="45" font-size="7.6" fill="#6B7684" font-weight="400" text-anchor="middle">UI · 퀵슬롯</text><line x1="0" y1="66" x2="300" y2="66" stroke="#E5E8EB" stroke-width="0.8"/><text x="0" y="81" font-size="8.8" fill="#FF7A2F" font-weight="700" text-anchor="start">트리 구성</text><rect x="0" y="89" width="96" height="58" rx="5" fill="#F2F4F6"/><text x="48" y="101" font-size="8.2" fill="#191F28" font-weight="700" text-anchor="middle">이동</text><line x1="22" y1="116" x2="35" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="48" y1="116" x2="35" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="48" y1="116" x2="61" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="74" y1="116" x2="61" y2="136" stroke="#8B95A1" stroke-width="0.8"/><circle cx="22" cy="116" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="48" cy="116" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="74" cy="116" r="5.5" fill="#fff" stroke="#8B95A1" stroke-width="1"/><circle cx="35" cy="136" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="61" cy="136" r="5.5" fill="#fff" stroke="#8B95A1" stroke-width="1"/><rect x="102" y="89" width="96" height="58" rx="5" fill="#F2F4F6"/><text x="150" y="101" font-size="8.2" fill="#191F28" font-weight="700" text-anchor="middle">회복</text><line x1="124" y1="116" x2="137" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="150" y1="116" x2="137" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="150" y1="116" x2="163" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="176" y1="116" x2="163" y2="136" stroke="#8B95A1" stroke-width="0.8"/><circle cx="124" cy="116" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="150" cy="116" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="176" cy="116" r="5.5" fill="#fff" stroke="#8B95A1" stroke-width="1"/><circle cx="137" cy="136" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="163" cy="136" r="5.5" fill="#fff" stroke="#8B95A1" stroke-width="1"/><rect x="204" y="89" width="96" height="58" rx="5" fill="#F2F4F6"/><text x="252" y="101" font-size="8.2" fill="#191F28" font-weight="700" text-anchor="middle">전투</text><line x1="226" y1="116" x2="239" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="252" y1="116" x2="239" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="252" y1="116" x2="265" y2="136" stroke="#8B95A1" stroke-width="0.8"/><line x1="278" y1="116" x2="265" y2="136" stroke="#8B95A1" stroke-width="0.8"/><circle cx="226" cy="116" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="252" cy="116" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="278" cy="116" r="5.5" fill="#fff" stroke="#8B95A1" stroke-width="1"/><circle cx="239" cy="136" r="5.5" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="1"/><circle cx="265" cy="136" r="5.5" fill="#fff" stroke="#8B95A1" stroke-width="1"/></svg></div>
+<ul>
+  <li><b>구성</b> : 이동·회복·전투 세 갈래. 스킬마다 액티브/패시브 유형, 선행 스킬, 해금 여부를 가짐. 트리 구성은 데이터 에셋으로 정의하고 직업이나 빌드에 따라 통째로 교체.</li>
+  <li><b>해금과 부여</b> : 해금 요청은 서버가 처리. 해금되면 서버가 그 스킬의 어빌리티 세트를 부여하고, 닫히면 회수. 패시브는 부여와 동시에 효과를 적용하고 액티브는 등록만 함.</li>
+  <li><b>복제</b> : 갈래별 스킬 목록을 변경분만 보내는 배열(FastArraySerializer)로 복제하고, 스킬 인스턴스는 컴포넌트의 서브오브젝트로 복제. 클라이언트는 추가·변경 콜백에서 메시지를 발행하고 UI가 이를 구독해 갱신.</li>
+  <li><b>퀵슬롯</b> : 해금되지 않은 스킬은 장착할 수 없도록 서버가 검증. 슬롯 번호를 입력 태그로 바꿔 어빌리티를 발동하고, 트리에서 스킬이 닫히면 슬롯에서도 자동 해제.</li>
+  <li><b>저장</b> : 해금 상태와 슬롯 배치를 저장하고 불러오며, 기본 장착 스킬은 트리 데이터에서 지정.</li>
+</ul>
+<h3>12-2. 구현한 스킬</h3>
+<div class="tw"><table>
+  <tr><th style="width:17%">스킬</th><th>구현 내용</th><th style="width:34%">해결한 문제</th></tr>
+  <tr><td><b>방어 (가드)</b></td><td>누르는 동안 유지되는 방어. 스태미나는 서버만 차감하고, 가드 브레이크는 쿨타임이 아니라 경직 효과로 처리. 방어 중 이동 속도는 서버와 클라이언트가 각자 붙이는 로컬 태그로 정해 같은 이동부터 같은 속도를 사용.</td><td>클라이언트도 스태미나를 깎으면 복제값과 어긋나 게이지가 떨리던 문제. 방패 공격 중 방어 해제 몽타주가 공격 몽타주를 끊던 문제.</td></tr>
+  <tr><td><b>잡기 공격</b></td><td>실행 가능 조건을 검사한 뒤 잡기와 마무리 두 단계로 진행. 단계별 몽타주, 카메라 연출, 피해 효과를 가지며 서버와 클라이언트의 진행 시점을 동기화 지점으로 맞춤.</td><td>쿨타임 표시는 예측 적용된 쿨타임 효과에서 남은 시간을 직접 읽어 서버 응답을 기다리지 않음.</td></tr>
+  <tr><td><b>공중 스킬</b></td><td>상승, 체공, 강하의 세 단계. 체공 중에는 입력 방향으로 이동하고 강하로 마무리.</td><td>노티파이 시점에 속도를 바로 바꾸면 서버와 클라이언트가 서로 다른 이동에서 떠올라 높이가 어긋나던 문제 → 이동 컴포넌트에 요청해 같은 이동에서 실행.</td></tr>
+  <tr><td><b>돌진 · 도약 공격</b></td><td>타깃 앞 지점으로 이동. 도약은 애니메이션에 맞춘 고정 시간, 돌진은 거리와 속도로 시간을 계산하고 최소 시간을 보장. 높이는 커브로 제어. 플레이어와 몬스터가 함께 사용.</td><td>착지 지점을 예고 장판과 같은 함수로 계산해 장판 = 착지 = 피해 위치. 캡슐이 큰 몬스터는 목표가 바닥 아래가 되어 짧게 멈추던 문제 수정.</td></tr>
+  <tr><td><b>활 (조준 · 차지 · 발사)</b></td><td>조준 2단계 줌, 차지량에 따른 화살 속도. 조준점은 카메라 시점에서 계산해 가까운 장애물이 있으면 그 지점, 없으면 먼 가상 지점을 향함.</td><td>서버 타이머가 지연과 틱만큼 늦는 점을 허용 오차로 흡수. 조준 해제 직전에 상태를 다시 검사해 연타로 동작이 꼬이던 문제 해결.</td></tr>
+  <tr><td><b>범위 지속 회복</b></td><td>일정 간격으로 반경 안의 아군을 검사해 새로 들어온 대상에 회복 효과를 적용하고, 벗어난 대상의 효과는 제거. 전체 지속 시간과 간격은 데이터로 지정.</td><td>팀 판별을 한 함수로 모아 대상 선정 기준을 통일.</td></tr>
+  <tr><td><b>회복 포션</b></td><td>남은 개수를 플레이어 상태의 복제 변수로 관리. 사망과 리스폰에도 유지되고, 어빌리티가 다시 부여돼도 개수를 다시 채우지 않음.</td><td>복제 태그 카운트는 클라이언트에 있음/없음만 전달돼 개수 표시에 쓸 수 없던 문제. 블렌드아웃 중 피격 몽타주가 끼어들면 어빌리티가 끝나지 않던 문제.</td></tr>
+  <tr><td><b>스프린트</b></td><td>속도는 로컬 태그로 이동 컴포넌트가 결정. 방어·조준과 상호 배제.</td><td>입력 해제 때만 복원해, 스태미나 부족이나 취소로 끝나면 최고 속도가 남던 문제 → 종료 경로를 하나로 통일.</td></tr>
+  <tr><td><b>전투 상태 · 무기 전환</b></td><td>피격, 공격, 방어 이벤트로 전투 상태에 들어가 무기를 꺼내고, 일정 시간 뒤 해제. 근접 무기와 활의 전환은 몽타주 노티파이 시점에 맞춤.</td><td>짧게 눌러 노티파이가 실행되기 전에 조준이 풀리면 빈손으로 동작하던 문제.</td></tr>
+  <tr><td><b>자원 재생</b></td><td>HP, FP, 스태미나를 스탯 테이블의 지연과 간격으로 재생. 피격이나 자원 사용 태그가 붙으면 재생을 미루고 다시 시작.</td><td>재생 시작과 중단을 태그 변화 하나로 처리해 스킬마다 따로 다루지 않음.</td></tr>
+</table></div>
+<h3>12-3. 스킬 공통 규칙</h3>
+<ul>
+  <li><b>이동은 요청만</b> : 스킬이 속도와 위치를 직접 바꾸지 않고 이동 컴포넌트에 요청해, 이동 예측과 리플레이 안에서 서버와 클라이언트가 같은 이동에 실행.</li>
+  <li><b>속도는 로컬 태그</b> : 방어, 조준, 스프린트의 이동 속도는 각 머신이 활성화와 종료 시점에 붙이고 떼는 태그로 정하고, 값은 테이블에서 읽음. 복제를 기다리지 않아 속도가 튀지 않음.</li>
+  <li><b>자원은 서버만</b> : 스태미나와 포션 개수처럼 화면에 보이는 값은 서버만 바꾸고 복제값으로 표시.</li>
+  <li><b>종료 경로 하나</b> : 인스턴스가 재사용되는 어빌리티에서 이전 활성화의 값과 콜백이 남지 않도록, 어떤 이유로 끝나든 한 곳에서 정리.</li>
+</ul>
 </section>
 <footer>이 페이지의 코드는 구조를 설명하기 위해 일반화한 예시이며, 그림은 설명용으로 새로 그린 것입니다.</footer>
 </main>
